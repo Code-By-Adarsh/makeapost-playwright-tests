@@ -1,6 +1,6 @@
 ---
 name: test-healing
-description: Diagnose a failed Playwright test run, make at most one evidence-based repair attempt, rerun the failed tests once, then report unresolved failures and recommendations.
+description: Diagnose a failed Playwright test run, make at most one evidence-based repair attempt, rerun the same working spec file once, then report unresolved failures and recommendations.
 ---
 
 # One-Retry Playwright Test Healing
