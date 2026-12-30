@@ -1,53 +1,57 @@
 ---
 name: test-healing
-description: Diagnose a failed Playwright test run, make at most one evidence-based repair attempt, rerun the same working spec file once, then report unresolved failures and recommendations.
+description: Diagnose a failed or flaky Playwright run from evidence, make at most one repair batch, rerun the same spec file once, then report what remains. Use after a Playwright test run has failed, or when the user asks to heal, fix or debug failing tests.
 ---
 
 # One-Retry Playwright Test Healing
 
-Use this skill only after a Playwright test run has failed, or when the user explicitly asks to heal failing tests. Test planning belongs to `test-planning`; writing approved test cases belongs to `test-implementation`.
+Planning belongs to `test-planning`; writing approved cases belongs to `test-implementation`.
 
-## 1. Enforce the run limit
+## 1. Run limit
 
-The recovery limit is **one initial run of the working spec file plus one retry of that same file**:
+1. One initial run plus one retry of the same working spec file. Never the whole suite.
+2. If a relevant initial result exists for the current code, use it. Otherwise run the spec once.
+3. No other `playwright test` runs, including `--debug`, `--ui`, `--last-failed` or single-test runs.
+4. After the retry, stop unless the user asks for more.
 
-1. Use the initial failure output if it is available and applies to the current code. Do not rerun tests just to rediscover the same failure.
-2. If no relevant initial result exists, run the complete working spec file once. Do not run the full feature folder or project suite.
-3. Diagnose all failures from that run as one repair pass. Do not launch test runs while diagnosing.
-4. Make at most one coherent, evidence-based repair batch.
-5. Rerun every test in the same working spec file once, including tests that passed initially. Do not rerun other spec files. This is the sole retry.
-6. Stop after that retry regardless of its result. Do not make another change or run more tests unless the user asks.
+## 2. Save the evidence
 
-## 2. Diagnose without repeated test runs
+1. Keep the full output of the initial run.
+2. Playwright clears its output folder on the next run, so copy `test-results/` (traces, screenshots, error context) to a new temporary folder before the retry.
+3. If you start the initial run, add `--trace=retain-on-failure`. Do not change the config for this.
 
-1. Read the approved plan, failed test source, complete initial output, and any trace, screenshot, or error-context artifacts already produced.
-2. Classify each failure as a likely test-code defect, application behavior defect, environment/network issue, or unclear expectation.
-3. If needed, use the `playwright-cli` skill for a focused read-only browser inspection. Do not launch another `playwright test` command or use `--debug=cli` to replay the failed test before the repair; that would consume the retry budget.
-4. Do not interact with live authentication, payment, posting, form submission, or deletion flows unless the user approved that specific action.
-5. If the evidence is insufficient or intended behavior is unclear, do not guess. Report the uncertainty and ask the user rather than making a speculative change.
+## 3. Diagnose before editing
 
-## 3. Make one safe repair attempt
+1. Read the approved plan, the failing specs, page objects, fixtures, full error and saved artifacts.
+2. Group failures that share one root cause.
+3. If needed, inspect the page with the `playwright-cli` skill, doing only safe actions the case allows. Check that each failing locator matches exactly one element and compare the real state with the expected one.
+4. Classify each failure, with evidence:
+   - **Test code:** wrong locator, assertion, setup or missing `await`.
+   - **App bug:** the app differs from the approved expected result.
+   - **Outdated plan:** the app seems changed on purpose.
+   - **Environment:** network, browser install, service downtime.
+   - **Flaky:** passes and fails with the same code. Find the cause: shared state, race or animation.
+   - **Unclear:** evidence is not enough.
 
-1. Fix only a demonstrated test implementation problem, such as an incorrect locator, an invalid assertion, or setup that does not match the approved preconditions.
-2. Preserve the approved test case ID, behavior, and coverage. Never weaken, skip, delete, or rewrite a valid assertion merely to make the test pass.
-3. If the failure indicates an application defect, do not edit the assertion to match the defect. Keep the test intact and use the one retry to check whether the observed failure is reproducible.
-4. Do not alter the plan's expected behavior unless the user confirms that it should change.
-5. Do not change configuration, CI, dependencies, or unrelated code without approval.
+## 4. One repair batch
 
-## 4. Use the sole retry, then stop
+1. Fix only proven test-code problems, at the root: a shared locator is fixed once in its page object.
+2. Never make a test pass by weakening or deleting an assertion, adding `skip`, `fixme`, `force: true`, `waitForTimeout`, retries or longer timeouts, using `.first()` to hide duplicates, or catching errors.
+3. Keep case IDs, coverage and expected results. For an app bug or outdated plan, leave the test as it is and ask the user.
+4. Do not change config, CI, dependencies or unrelated files without approval.
+5. Review the diff before the retry: every change must trace to a diagnosed failure.
+6. Do not perform login, payment, publishing, submission or deletion without the user's approval. Do not print secrets or login state.
 
-1. After the repair attempt, run the complete working spec file once. Do not narrow the retry to only failed cases or expand it to other spec files.
-2. If the retry passes, report the original failure, the repair made, and the retry result.
-3. If the retry fails, stop. Do not make a second repair or launch another test run.
-4. If no safe code repair was appropriate, the single retry may repeat the failed selection unchanged to confirm the finding; then stop.
+## 5. Retry once
 
-## 5. Report actionable findings
+1. Rerun the whole spec with the same project and flags as the initial run.
+2. If nothing was safe to repair, the retry may run unchanged to check that the failure reproduces.
+3. Whatever the result, do not edit or run again.
 
-Include:
+## 6. Report
 
-- The initial command and result, and the one-retry command and result.
-- Which case IDs failed and their concise error evidence.
-- Whether each failure appears to be in the test, the application, the environment, or remains unclear.
-- The single repair made, or why no safe repair was appropriate.
-- A practical next step for the user to investigate or debug manually.
-- Any browsers, cases, or behavior not covered by the initial run and retry.
+1. Initial and retry commands with pass, fail and flaky counts.
+2. A table: case ID, error in one line, cause type, evidence, fix made, retry result.
+3. For each app bug: steps to reproduce, expected, actual, severity.
+4. For anything unresolved: the next step and a question for the user if a decision is needed.
+5. Files changed, and browsers or cases not verified.

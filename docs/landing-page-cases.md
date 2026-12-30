@@ -1,571 +1,572 @@
-# MakeAPost Landing Page Test Plan
+# MakeAPost Guest Landing Page Test Plan
 
-## Purpose and scope
+**Status: Final, updated per your answer to Q1.** This is a test plan only; it does not contain Playwright test code.
 
-This plan is for reviewing the public landing page at `https://makeapost.site/` while **logged out**. Check the page at desktop and mobile widths. The cases below describe what a person should do and what they should look for; they are not test code.
+## Scope and safety
 
-**Authentication is out of scope.** Do not sign in, create an account, or test Google sign-in. Google sign-in buttons are listed in the page inventory because they are visible, but this plan does not ask you to activate them. Do not start a paid checkout, submit a post, or delete anything.
+- **Page:** `https://makeapost.site/`
+- **Account state:** logged out, using a fresh browser session.
+- **Viewports explored:** desktop 1440 × 900 and mobile 390 × 844.
+- **Purpose:** cover the public landing page, its safe demo controls, its navigation, and the logged-out editor gate.
+- Do not sign in, create an account, activate Google sign-in, start checkout, submit or publish a post, or delete data.
+- Do not upload a file or send content to an AI provider. External AI links contain a prefilled query, so inspect their destinations without opening them.
+- Do not click featured badges, test tool colors, or run color/contrast checks.
+- Test cases are independent. Unless a case says otherwise, start at the landing page in a fresh logged-out session.
 
-The page was explored at desktop 1440 x 900 and mobile 390 x 844. The expected results describe visible page behavior only. Where the page does not make the expected behavior clear, it is marked **NEEDS REVIEW** rather than guessing.
-
-### How to read each case
-
-- **Preconditions:** What should be true before you start.
-- **Test data:** The sample values or page content to use. “None” means there is nothing to type.
-- **Steps:** Actions in plain language. Follow them in order.
-- **Expected result:** What you should see if the check passes.
-- **Priority:** P0 = most important; P1 = important; P2 = useful but lower urgency.
+The plan uses observed behavior as evidence, not automatically as the correct result. Any observed concern is listed under **Suspected bugs**. A behavior that needs a product decision is marked **NEEDS REVIEW**.
 
 ## Page inventory
 
-### Sections
+### Sections, links and navigation
 
-1. Header and navigation
-2. Launch offer banner
-3. Hero section and product demo video
-4. Before-and-after example
-5. Problem and one-tab workflow explanation
-6. Interactive studio demo
-7. Studio feature cards
-8. Pricing plans and plan comparison table
-9. Privacy information
-10. Frequently Asked Questions (FAQ)
-11. Final studio call-to-action
-12. Footer: Product, Alternatives, Company and Legal link groups
-13. Featured platforms and launch badges
-14. “Ask AI About MakeAPost” links
-15. AI agent and crawler specification links
+1. **Header:** MakeAPost logo; The Problem, Studio & AI, Pricing, Privacy and FAQ section links; “Launch Studio Free”; “Sign In with Google”; mobile menu button.
+2. **Launch offer:** “Claim 50% Off” link and “GET50” copy button.
+3. **Hero and demo video:** headline, “Open Studio Free — No Card Needed” link and “See Before & After” link.
+4. **Before-and-after example:** comparison preview and “Switch to the 1-Tab Flow” link.
+5. **Problem and one-tab workflow:** explanatory content and “Open Full Studio” link.
+6. **Interactive Studio preview:** Editor and AI Mode tabs; Undo, Redo and Reset; ratio and frame choices; three sliders; annotation tools; six tool-color buttons; background choices; mobile “70% Canvas” and “30% Studio Controls” buttons; AI platform and tone choices; file input; “Generate Demo Post” button.
+7. **Studio feature cards:** browser-native editor and multimodal AI copywriter descriptions.
+8. **Pricing:** Free, Pro and Advanced cards; comparison table; “COPY CODE: GET50”; “Start Free with Google”; Pro and Advanced upgrade buttons.
+9. **Privacy information:** “What We Never Store”, “What Minimal Data We Store” and “Read Full Privacy Policy”.
+10. **FAQ:** seven question buttons:
+    - “Do you store my private screenshots, client messages, or generated posts?”
+    - “How does the Free Plan work, and what are the daily limits on Pro and Advanced?”
+    - “Can I test the Studio and AI Post Mode without spending my daily credits?”
+    - “How does 1-click posting work without connecting my X, LinkedIn, or Reddit account?”
+    - “Can I hide the MakeAPost watermark or use my own brand handle?”
+    - “How can I hide API keys, emails, or sensitive metrics in my screenshots?”
+    - “How do billing, upgrades, and refunds/cancellations work?”
+11. **Final call to action:** “Open Studio Free — No Card Needed”.
+12. **Footer:** logo; Product, Alternatives, Company and Legal link groups; featured badges; “Ask AI About MakeAPost” links; agent and crawler resource links.
 
-### Links
+### Footer link inventory
 
-- Header logo; The Problem; Studio & AI; Pricing; Privacy; FAQ
-- Header Launch Studio Free
-- Claim 50% Off
-- Hero Open Studio Free; See Before & After
-- Switch to the 1-Tab Flow; Open Full Studio
-- Read Full Privacy Policy
-- Final Open Studio Free
-- Footer logo
-- Product: Studio Editor; Pricing Plans; Creator Blog (100); Account & Settings; Home
-- Alternatives: vs Shots.so; vs Carbon; vs Ray.so; vs Canva; vs Typefully & Buffer
-- Company: About MakeAPost; Founder; Contact & Support
-- Legal: Privacy Policy; Terms of Service; No-Refund & Billing; Data Deletion
-- Featured links: Product Hunt; Fazier; CodeHype; ScrollLaunch; LaunchBuff; LaunchNest; Launchpadly; Twelve Tools; Findly.tools; Startup Fame; ufind.best; Verified DR; FrogDR; ProgrammerNeeds; Newly Startup; StartupBase; Launch Llama Tools; Launch MCP; LaunchAF; neeed.directory; Smol Launch; Nick Launches; LaunchKiwi; ProductWatch; SaaSHub; Launchdog; Whats New Today; BuiltByIndies
-- AI links: ChatGPT; Claude; Perplexity; Gemini; Copilot; Grok; DeepSeek
-- Agent/crawler links: `/llms.txt`; `/llms-full.txt`; `/ai.txt`; `/ai-snapshot.json`; `/openapi.json`; `/sitemap.xml`; `/robots.txt`
+- **Product:** Studio Editor; Pricing Plans; Creator Blog (100); Account & Settings; Home.
+- **Alternatives:** vs Shots.so; vs Carbon; vs Ray.so; vs Canva; vs Typefully & Buffer.
+- **Company:** About MakeAPost; Founder; Contact & Support.
+- **Legal:** Privacy Policy; Terms of Service; No-Refund & Billing; Data Deletion.
+- **Featured badges:** Product Hunt; Fazier; CodeHype; ScrollLaunch; LaunchBuff; LaunchNest; Launchpadly; Twelve Tools; Findly.tools; Startup Fame; ufind.best; Verified DR; FrogDR; ProgrammerNeeds; Newly Startup; StartupBase; Launch Llama Tools; Launch MCP; LaunchAF; neeed.directory; Smol Launch; Nick Launches; LaunchKiwi; ProductWatch; SaaSHub; Launchdog; Whats New Today; BuiltByIndies.
+- **AI providers:** ChatGPT; Claude; Perplexity; Gemini; Copilot; Grok; DeepSeek.
+- **Public resources:** `/llms.txt`; `/llms-full.txt`; `/ai.txt`; `/ai-snapshot.json`; `/openapi.json`; `/sitemap.xml`; `/robots.txt`.
 
-### Buttons and inputs
+### Interactive controls and user-approved boundaries
 
-- Mobile navigation menu button
-- Google sign-in buttons (visible, but **not tested**; authentication is out of scope)
-- GET50 and COPY CODE: GET50 buttons
-- Studio demo: Undo; Redo; Reset
-- Mobile demo layout: 70% Canvas; 30% Studio Controls
-- Studio demo tabs: 1. Editor; 2. AI Mode
-- Aspect ratio: auto; 16:9; 1:1; 4:5; 9:16
-- Frame style: None; macOS; Neobrutal
-- Sliders: Canvas Padding; Corner Radius; Drop Shadow
-- Annotation tools: Pointer; Box; Arrow; Text; Blur
-- Six tool-color buttons (listed in the inventory; no color-based test cases)
-- Backgrounds: Sunset; Cyber; Aurora; Obsidian; Pure White
-- Pricing buttons: Start Free with Google; Pro upgrade; Advanced upgrade (do not activate: auth and checkout are out of scope)
-- Seven FAQ question buttons
+- **Studio demo:** Undo; Redo; Reset; Editor and AI Mode; ratios auto, 16:9, 1:1, 4:5, 9:16; frames None, macOS, Neobrutal; Canvas Padding, Corner Radius and Drop Shadow sliders; Pointer, Box, Arrow, Text and Blur; Sunset, Cyber, Aurora, Obsidian and Pure White.
+- **AI Mode:** platform and tone choices are safe to select; do not activate “Generate Demo Post”.
+- **Mobile demo:** “70% Canvas” and “30% Studio Controls”.
+- **Not activated:** Google sign-in controls, plan/checkout buttons, file input, post generation or publishing, deletion controls, and external AI provider links.
+- **Not interacted with:** the six tool-color buttons and featured badges. Their presence is recorded, but they are outside this plan's testing scope.
+
+## Main risks
+
+1. A guest should not get into an authenticated editor or settings area without signing in.
+2. The main landing-page links and studio demo should remain usable at desktop and mobile widths.
+3. The demo should respond to safe controls and reset to a predictable initial state.
+4. The page should remain navigable with a keyboard and expose useful names and states to assistive technology.
+5. Public footer destinations should not be broken or misleading.
 
 ## Test cases
 
-### Page loading and responsive layout
+### Page load and layout
 
-#### LP-TC-01 — Open the landing page while logged out
+#### LP-TC-01 — Open the landing page as a guest
 
-- **Preconditions:** Use a fresh browser session with no saved sign-in state. Stay logged out.
-- **Test data:** URL `https://makeapost.site/`.
-- **Steps:**
-  1. Open the URL.
-  2. Wait until the page finishes loading.
-  3. Check the page title and the first screen.
-  4. Scroll to the bottom and confirm the footer appears.
-- **Expected result:** The landing page loads, shows the MakeAPost page title, and displays its main content from header to footer. No signed-in account state is shown.
 - **Priority:** P0
+- **Preconditions:** Fresh browser session; not signed in.
+- **Safe test data:** `https://makeapost.site/`
+- **Steps:**
+  1. Open the landing page.
+  2. Check the page title and first screen.
+  3. Scroll to the bottom of the page.
+- **Expected result:** The MakeAPost landing page loads from header through footer. No signed-in account state is shown.
 
 #### LP-TC-02 — Check the desktop layout
 
-- **Preconditions:** Logged out; browser size is 1440 x 900.
-- **Test data:** None.
-- **Steps:**
-  1. Open the landing page.
-  2. Look at the header, offer banner and hero.
-  3. Scroll down through the demo, pricing, FAQ and footer.
-  4. Look for text or controls that overlap, disappear, or extend past the page edge.
-- **Expected result:** Desktop navigation is visible. Content is readable and sections do not overlap or get cut off.
 - **Priority:** P1
+- **Preconditions:** Guest session; viewport 1440 × 900.
+- **Safe test data:** None.
+- **Steps:**
+  1. Open the landing page at the desktop viewport.
+  2. Check the header, offer and hero.
+  3. Scroll through the demo, pricing, privacy, FAQ and footer.
+- **Expected result:** Text and controls remain readable and within the page; sections do not overlap or disappear. The desktop navigation is available.
 
 #### LP-TC-03 — Check the mobile layout
 
-- **Preconditions:** Logged out; browser size is 390 x 844.
-- **Test data:** None.
+- **Priority:** P1
+- **Preconditions:** Guest session; viewport 390 × 844.
+- **Safe test data:** None.
 - **Steps:**
-  1. Open the landing page at the mobile size.
-  2. Check the header and hero.
-  3. Scroll from top to bottom, checking each section.
-  4. Try a small horizontal swipe in the pricing and footer areas.
-- **Expected result:** Content is arranged for the narrow screen, the mobile menu is available, and the page itself does not scroll sideways unexpectedly. Text and controls are not cut off.
-- **Priority:** P0
+  1. Open the landing page at the mobile viewport.
+  2. Scroll from the header to the footer.
+  3. Check the mobile demo layout controls and pricing table.
+  4. Try horizontal scrolling over the pricing table, then check the page itself.
+- **Expected result:** Page content fits the mobile viewport without page-wide sideways scrolling. The pricing table can be scrolled horizontally within its own area, and the mobile demo controls remain reachable.
 
-### Header, menu and page navigation
+### Navigation and logged-out access
 
-#### LP-TC-06 — Use the logo and section links
+#### LP-TC-04 — Use the header links and logo
 
-- **Preconditions:** Logged out; page is open at desktop width.
-- **Test data:** Header logo and links The Problem, Studio & AI, Pricing, Privacy and FAQ.
+- **Priority:** P1
+- **Preconditions:** Guest session; desktop viewport.
+- **Safe test data:** The Problem, Studio & AI, Pricing, Privacy, FAQ and MakeAPost logo.
 - **Steps:**
   1. Click each section link, one at a time.
-  2. After each click, check that the matching section is on screen.
-  3. Scroll down, then click the MakeAPost logo.
-- **Expected result:** Each section link takes you to its named section. The logo returns to the landing page top. You checked right on clicking logo returns to the landing page top.
-- **Priority:** P0
+  2. Check that the matching section appears.
+  3. Scroll down and click the MakeAPost logo.
+- **Expected result:** Each section link reaches its named section. The logo returns to the landing-page top.
 
-#### LP-TC-07 — Open, use and close the mobile menu
+#### LP-TC-05 — Open, use and close the mobile menu
 
-- **Preconditions:** Logged out; viewport is 390 x 844.
-- **Test data:** The menu button and its five section links.
+- **Priority:** P1
+- **Preconditions:** Guest session; viewport 390 × 844.
+- **Safe test data:** Menu button and The Problem, Studio & AI, Pricing, Privacy and FAQ links.
 - **Steps:**
-  1. Click the menu button.
-  2. Check that The Problem, Studio & AI, Pricing, Privacy and FAQ links appear.
-  3. Click one link and check the destination section.
+  1. Open the menu.
+  2. Check that all five section links appear and the button reports that the menu is expanded.
+  3. Select a section link.
   4. Return to the top and open the menu again.
-  5. Click the menu button again to close it.
-- **Expected result:** The menu opens and closes. Its links can be selected and take you to the matching sections. The menu button reports whether the menu is open to assistive technology.
-- **Priority:** P0
+  5. Close the menu with its button.
+- **Expected result:** The menu opens and closes, its expanded state is conveyed, and selecting a link reaches the matching section.
 
-#### LP-TC-08 — Use the mobile menu with a keyboard
+#### LP-TC-06 — Use the mobile menu with a keyboard
 
-- **Preconditions:** Logged out; viewport is 390 x 844; do not use a mouse.
-- **Test data:** Keyboard Tab and Enter/Space keys.
-- **Steps:**
-  1. Press Tab until the menu button receives focus.
-  2. Press Enter or Space to open the menu.
-  3. Press Tab to move through the menu links.
-  4. Press Enter on one section link.
-- **Expected result:** The menu can be opened and its links used from the keyboard. Focus is visible and follows a sensible order. Whether Escape should close the menu is right.
 - **Priority:** P1
-
-#### LP-TC-09 — Copy the GET50 offer code
-
-- **Preconditions:** Logged out; browser clipboard permission is allowed for the positive check.
-- **Test data:** Expected code `GET50`.
+- **Preconditions:** Guest session; viewport 390 × 844; use no mouse.
+- **Safe test data:** Tab, Shift+Tab, Enter and Space.
 - **Steps:**
-  1. Click the GET50 button in the offer banner, or COPY CODE: GET50 in Pricing.
-  2. Paste into a temporary text field or another safe place.
-  3. Check the pasted value.
-  4. Repeat with clipboard permission denied, if the test environment allows it.
-- **Expected result:** The copied value is exactly `GET50`. With clipboard access denied, the page does not pretend the copy succeeded. The exact message shown after success or failure is **NEEDS REVIEW**.
+  1. Use Tab to focus the menu button.
+  2. Press Enter to open the menu.
+  3. Use Tab to focus a section link.
+  4. Press Enter to follow the link.
+  5. Return to the top and repeat the open action with Space.
+- **Expected result:** The menu button and links can be operated from the keyboard, focus is visible, and the selected link reaches its section.
+
+#### LP-TC-07 — Copy the GET50 code
+
 - **Priority:** P1
+- **Preconditions:** Guest session; clipboard permission can be allowed for the positive check.
+- **Safe test data:** Expected copied text: `GET50`.
+- **Steps:**
+  1. Click the offer banner’s “GET50” button.
+  2. Paste into a temporary local text field.
+  3. Check that the pasted value is exactly `GET50`.
+  4. Deny clipboard permission and click “COPY CODE: GET50” in Pricing.
+  5. Check whether the page shows a success or failure message.
+- **Expected result:** With permission, the pasted value is exactly `GET50` and the button shows its normal copied feedback. With permission denied, the clipboard remains unchanged, but the button shows the same visible feedback as the allowed case, as requested. The visible feedback is not proof that the clipboard changed.
 
-#### LP-TC-10 — Follow Claim 50% Off
+#### LP-TC-08 — Follow “Claim 50% Off”
 
-- **Preconditions:** Logged out; offer banner is visible.
-- **Test data:** Link text “Claim 50% Off”.
+- **Priority:** P1
+- **Preconditions:** Guest session; offer banner visible.
+- **Safe test data:** “Claim 50% Off”.
 - **Steps:**
   1. Click “Claim 50% Off”.
-  2. Check the browser address and the section shown.
-- **Expected result:** The page moves to the Pricing section and shows the discount information.
-- **Priority:** P1
+  2. Check the address and the section displayed.
+- **Expected result:** The page reaches Pricing and shows the discount information.
 
-#### LP-TC-11 — Follow the landing page’s studio links
+#### LP-TC-09 — Follow the studio links to the guest editor gate
 
-- **Preconditions:** Logged out; do not sign in or submit anything.
-- **Test data:** “Launch Studio Free”, “Open Studio Free — No Card Needed”, “Switch to the 1-Tab Flow”, and “Open Full Studio”.
+- **Priority:** P0
+- **Preconditions:** Guest session; do not activate Google sign-in.
+- **Safe test data:** “Launch Studio Free”, “Open Studio Free — No Card Needed”, “Switch to the 1-Tab Flow” and “Open Full Studio”.
 - **Steps:**
   1. Click each link separately.
-  2. Check that the destination URL is `/editor`.
-  3. Confirm the logged-out editor page shows the Google sign-in-required box and Free Plan details.
-  4. Click “Back to Home” and confirm the landing page opens again before checking the next link.
-- **Expected result:** Each studio link redirects to `/editor`. While still logged out, the editor page shows the Google sign-in-required box, explains the Free Plan details (5 image edits per day and 1 AI post per platform per day), and provides a “Back to Home” button. Do not click “Continue with Google”; verify the “Back to Home” button returns to the landing page.
+  2. Check that the destination is `/editor`.
+  3. Check the sign-in-required message and Free Plan details.
+  4. Check that “Continue with Google” and “Back to Home” are present.
+  5. Click “Back to Home” before checking the next link.
+- **Expected result:** Each link reaches `/editor`. The guest page shows “GOOGLE SIGN-IN REQUIRED”, Free Plan details of 5 image edits per day and 1 AI post per platform per day, and a “Back to Home” control. Do not click “Continue with Google”. “Back to Home” returns to `/`.
+
+#### LP-TC-10 — Follow “See Before & After”
+
 - **Priority:** P1
-
-#### LP-TC-12 — Follow See Before & After
-
-- **Preconditions:** Logged out; hero is visible.
-- **Test data:** Link “See Before & After”.
+- **Preconditions:** Guest session; hero visible.
+- **Safe test data:** “See Before & After”.
 - **Steps:**
   1. Click the link.
-  2. Check which section appears.
-- **Expected result:** The page scrolls to the before-and-after example.
+  2. Check the section shown.
+- **Expected result:** The page moves to the before-and-after example.
+
+### Video and Studio demo
+
+#### LP-TC-11 — Check the demo video area
+
 - **Priority:** P1
-
-### Hero, comparison and studio preview
-
-#### LP-TC-13 — Check the product demo video area
-
-- **Preconditions:** Logged out; check once on desktop and once on mobile.
-- **Test data:** Product demo video.
+- **Preconditions:** Guest session; check at desktop and mobile widths.
+- **Safe test data:** The landing-page demo video.
 - **Steps:**
-  1. Open the page and find the video area.
-  2. Check whether video content appears.
-  3. If a safe test setup is available, block the video file and reload.
-- **Expected result:** The video area is present and does not break the surrounding layout. What controls or fallback should appear when video cannot play is right.
+  1. Find the video area at each viewport.
+  2. Check that the video area is present.
+  3. If using a local browser route, block only the video file and reload.
+  4. Check the nearby headline and navigation.
+- **Expected result:** The video area does not cover or remove surrounding page content. With the video blocked, the headline and navigation remain visible. Exact fallback artwork or message is not specified.
+
+#### LP-TC-12 — Check the initial Undo and Redo state
+
 - **Priority:** P1
-
-#### LP-TC-15 — Check the studio demo’s initial Undo and Redo state
-
-- **Preconditions:** Logged out; interactive studio demo is visible in its initial state.
-- **Test data:** Undo and Redo buttons.
+- **Preconditions:** Guest session; Studio demo in its initial state.
+- **Safe test data:** Undo and Redo buttons.
 - **Steps:**
-  1. Without changing anything, check Undo and Redo.
-  2. Try activating each button if it is enabled.
-- **Expected result:** Undo and Redo are disabled when there is no change to undo or redo. If the demo intentionally starts with an undoable action, that behavior is no beacuse it does not starts with undoable action.
+  1. Without changing a setting, check Undo and Redo.
+  2. Check whether either button is enabled.
+- **Expected result:** Undo and Redo are disabled before any demo change.
+
+#### LP-TC-13 — Reset all Studio demo changes
+
 - **Priority:** P1
-
-#### LP-TC-16 — Change and reset the studio demo
-
-- **Preconditions:** Logged out; interactive studio demo is visible.
-- **Test data:** Choose any background other than the current one; Reset button.
+- **Preconditions:** Guest session; Studio demo in Editor mode.
+- **Safe test data:** Change a ratio, frame, background, slider and one local demo annotation; do not upload a file.
 - **Steps:**
-  1. Choose a different background.
-  2. Check that the preview changes.
+  1. Change the ratio, frame, background and slider values.
+  2. Add a Box annotation to the sample preview.
   3. Click Reset.
-  4. Check whether the preview returns to its initial appearance.
-  5. Click Reset a second time.
-- **Expected result:** Reset returns the demo to a stable initial state and can be used again without an error. Whether Reset should also clear every other demo setting is yeah reset should reset all the demo setting.
+  4. Check the ratio, frame, background, slider values and preview.
+  5. Check Undo and Redo.
+- **Expected result:** Reset restores all demo settings and the preview to their initial state, removes the demo annotation, and disables Undo and Redo.
+
+#### LP-TC-14 — Switch the mobile Studio layout
+
 - **Priority:** P1
-
-#### LP-TC-17 — Use the mobile canvas/control layout buttons
-
-- **Preconditions:** Logged out; viewport is 390 x 844; demo is visible.
-- **Test data:** “70% Canvas” and “30% Studio Controls”.
+- **Preconditions:** Guest session; viewport 390 × 844; Studio demo visible.
+- **Safe test data:** “70% Canvas” and “30% Studio Controls”.
 - **Steps:**
-  1. Click “70% Canvas”.
-  2. Check the canvas and controls are still reachable.
-  3. Click “30% Studio Controls”.
-  4. Check the controls and canvas again.
-- **Expected result:** Each button changes the demo layout in the way its label describes. The exact selected-state appearance and whether the change is available at every width are right.
+  1. Select “70% Canvas”.
+  2. Check that the canvas is visible and the controls can still be reached.
+  3. Select “30% Studio Controls”.
+  4. Check that the controls are visible and the canvas can still be reached.
+- **Expected result:** Each choice switches the mobile demo between its canvas and controls views without making the other view unreachable.
+
+#### LP-TC-15 — Switch Editor and AI Mode without generating a post
+
 - **Priority:** P1
-
-#### LP-TC-18 — Switch between Editor and AI Mode tabs
-
-- **Preconditions:** Logged out; interactive studio demo is visible.
-- **Test data:** “1. Editor” and “2. AI Mode”.
+- **Preconditions:** Guest session; Studio demo visible.
+- **Safe test data:** Editor tab; AI Mode tab; visible platform and tone choices.
 - **Steps:**
-  1. Click “2. AI Mode”.
-  2. Check that the active tab or displayed controls change.
-  3. Click “1. Editor”.
-  4. Check that the editor controls return.
-- **Expected result:** The demo switches between the two labeled modes. Do not start AI generation or submit content. Any behavior beyond switching the preview is choose as yourself.
+  1. Select “2. AI Mode”.
+  2. Select one platform and one tone.
+  3. Check which choices are selected.
+  4. Select “1. Editor”.
+  5. Check that the Editor controls return.
+- **Expected result:** The demo changes mode and reflects the chosen platform and tone. The Editor controls return when selected. Do not activate “Generate Demo Post”.
+
+#### LP-TC-16 — Change every aspect ratio
+
 - **Priority:** P1
-
-#### LP-TC-19 — Try each aspect ratio
-
-- **Preconditions:** Logged out; demo is in Editor mode.
-- **Test data:** auto, 16:9, 1:1, 4:5 and 9:16.
+- **Preconditions:** Guest session; Studio demo in Editor mode.
+- **Safe test data:** auto, 16:9, 1:1, 4:5 and 9:16.
 - **Steps:**
-  1. Click each ratio button in turn.
-  2. After each click, check the selected label and preview shape.
-  3. Click the same ratio twice and check that the demo stays stable.
-- **Expected result:** The selected ratio is shown and the preview updates to match. Choosing the same ratio again does not cause an error.
+  1. Select each ratio in turn.
+  2. Check the selected ratio and preview dimensions after each selection.
+  3. Select the same ratio twice.
+- **Expected result:** The selected ratio is shown and the preview shape changes to match. Selecting a ratio twice does not break or duplicate the change.
+
+#### LP-TC-17 — Change each frame style
+
 - **Priority:** P1
-
-#### LP-TC-20 — Try each frame style
-
-- **Preconditions:** Logged out; demo is in Editor mode.
-- **Test data:** None, macOS and Neobrutal.
+- **Preconditions:** Guest session; Studio demo in Editor mode.
+- **Safe test data:** None, macOS and Neobrutal.
 - **Steps:**
-  1. Click macOS and check the preview.
-  2. Click Neobrutal and check the preview.
-  3. Click None.
-- **Expected result:** The preview reflects the selected style. Choosing None removes the frame style. No styles should build up on top of one another.
+  1. Select macOS.
+  2. Select Neobrutal.
+  3. Select None.
+- **Expected result:** The preview reflects the selected frame. Selecting None removes the frame, and styles do not accumulate.
+
+#### LP-TC-18 — Move each Studio slider to its limits
+
 - **Priority:** P1
-
-#### LP-TC-21 — Adjust the three studio sliders
-
-- **Preconditions:** Logged out; demo is in Editor mode.
-- **Test data:** Canvas Padding, Corner Radius and Drop Shadow sliders.
+- **Preconditions:** Guest session; Studio demo in Editor mode.
+- **Safe test data:** Canvas Padding (0–120, starts at 40); Corner Radius (0–32, starts at 14); Drop Shadow (0–60, starts at 24).
 - **Steps:**
-  1. Move Canvas Padding to its lowest, middle and highest positions.
-  2. Repeat for Corner Radius and Drop Shadow.
-  3. For each move, check the displayed value and preview.
-  4. Focus each slider with Tab and try the arrow keys.
-- **Expected result:** Values update when the sliders move, and the preview reflects the changes. Each slider can also be adjusted by keyboard. Exact min/max values are for canvas padding 0px to 120px,corner radius 0px to 32px and drop shadow 0px to 60px if the page does not state them.
+  1. Move each slider to its minimum, middle and maximum.
+  2. Check the displayed value and preview after each move.
+  3. Focus each slider and change it with the keyboard.
+- **Expected result:** Each slider stays within its observed range, displays the selected value and updates the preview. Each slider can be adjusted by keyboard and has an accessible name.
+
+#### LP-TC-19 — Select the annotation tools
+
 - **Priority:** P1
-
-#### LP-TC-22 — Select each annotation tool
-
-- **Preconditions:** Logged out; demo is in Editor mode.
-- **Test data:** Pointer, Box, Arrow, Text and Blur.
+- **Preconditions:** Guest session; Studio demo in Editor mode.
+- **Safe test data:** Pointer, Box, Arrow, Text and Blur; sample preview only.
 - **Steps:**
-  1. Click each tool button in turn.
-  2. Check which tool appears selected and read any helper text.
-  3. Switch from one tool to another and check the selection changes.
-- **Expected result:** The selected tool is clear, and its label is available to the user. Do not draw or submit any real content. Exact drawing behavior is outside this landing-page plan.
+  1. Select each annotation tool in turn.
+  2. Check which tool is selected and read its helper text.
+  3. Select Box and add one annotation to the sample preview.
+  4. Use Undo, then Redo.
+- **Expected result:** The selected tool is clear. The sample annotation appears, Undo removes it, and Redo restores it. Do not upload or enter personal content. Tool-color choices are not part of this test.
+
+#### LP-TC-20 — Select every Studio background
+
 - **Priority:** P1
-
-#### LP-TC-24 — Try each studio background
-
-- **Preconditions:** Logged out; demo is in Editor mode.
-- **Test data:** Sunset, Cyber, Aurora, Obsidian and Pure White.
+- **Preconditions:** Guest session; Studio demo in Editor mode.
+- **Safe test data:** Sunset, Cyber, Aurora, Obsidian and Pure White.
 - **Steps:**
-  1. Click each background name in turn.
-  2. Check that the preview changes and the selected name is shown.
-  3. Select one background twice.
-- **Expected result:** The preview and selected background match the choice. Repeating a selection does not create an error or duplicate effect.
+  1. Select each background in turn.
+  2. Check the selected name and preview.
+  3. Select one background a second time.
+- **Expected result:** The selected name and preview match. Repeating a choice does not create an extra effect or error.
+
+### Pricing, privacy and FAQ
+
+#### LP-TC-21 — Read the plans and comparison table
+
 - **Priority:** P1
-
-### Pricing and privacy information
-
-#### LP-TC-25 — Read the pricing cards and comparison table
-
-- **Preconditions:** Logged out; check desktop and mobile.
-- **Test data:** Free, Pro and Advanced plans; their prices and visible feature limits.
+- **Preconditions:** Guest session; check at desktop and mobile widths.
+- **Safe test data:** Free, Pro and Advanced plan cards and comparison table.
 - **Steps:**
-  1. Scroll to Pricing.
-  2. Read each plan card’s name, price and summary.
-  3. Read the comparison table headings and a few rows across all three plans.
-  4. On mobile, check how to see every column.
-- **Expected result:** All three plans and their comparison information are readable. The table should not make the whole page scroll sideways. Whether its own horizontal scrolling is intended is yes it is intended.
-- **Priority:** P0
+  1. Read each plan name, price and visible summary.
+  2. Check the comparison table headings and plan columns.
+  3. At mobile width, scroll the table horizontally.
+- **Expected result:** All three plans and their visible comparison details can be read. On mobile, only the table area scrolls horizontally; the page itself stays within the viewport.
 
-#### LP-TC-26 — Check pricing buttons without starting sign-in or checkout
+#### LP-TC-22 — Inspect plan buttons without starting sign-in or checkout
 
-- **Preconditions:** Logged out; do not click the buttons.
-- **Test data:** Start Free with Google; Pro upgrade; Advanced upgrade.
-- **Steps:**
-  1. Find each plan button.
-  2. Check its visible label, location and whether it looks enabled.
-  3. Do not activate any button.
-- **Expected result:** The buttons are visible and their labels clearly identify the plan or action. Sign-in and checkout behavior are intentionally not part of this plan.
 - **Priority:** P1
-
-#### LP-TC-27 — Check the discount details agree
-
-- **Preconditions:** Logged out; offer banner and Pricing section are available.
-- **Test data:** Code GET50 and the visible 50%-off statements.
+- **Preconditions:** Guest session; Pricing visible.
+- **Safe test data:** “Start Free with Google” and both upgrade buttons.
 - **Steps:**
-  1. Read the discount in the top offer banner.
-  2. Read the discount details in Pricing.
-  3. Compare the code and which plans the offer names.
-- **Expected result:** The code is GET50 wherever shown, and the described discount does not contradict itself. Whether the time-limited offer is still valid is currently it does not have expiry time so it should visible just.
+  1. Check each button label and which plan it belongs to.
+  2. Do not click any of the buttons.
+- **Expected result:** Each button is visible and clearly associated with its plan. Sign-in and checkout are intentionally not started.
+
+#### LP-TC-23 — Compare the offer details
+
 - **Priority:** P1
+- **Preconditions:** Guest session; offer banner and Pricing available.
+- **Safe test data:** GET50 and the visible 50%-off statements.
+- **Steps:**
+  1. Read the offer banner.
+  2. Read the offer information in Pricing.
+  3. Compare the code and the plans named in both places.
+- **Expected result:** The code is GET50 wherever shown and the discount descriptions do not contradict one another. Do not infer an expiry date; none was displayed during exploration.
 
-#### LP-TC-28 — Follow the Privacy Policy link
+#### LP-TC-24 — Open the full Privacy Policy
 
-- **Preconditions:** Logged out; privacy section is visible.
-- **Test data:** “Read Full Privacy Policy”.
+- **Priority:** P1
+- **Preconditions:** Guest session; landing page open.
+- **Safe test data:** “Read Full Privacy Policy”.
 - **Steps:**
   1. Click the link.
-  2. Check the destination URL and that privacy-policy content appears.
-  3. Use browser Back to return to the landing page.
-- **Expected result:** The link opens the Privacy Policy page at `/privacy`; the browser can return to the landing page.
+  2. Check the URL and page heading.
+  3. Use browser Back.
+- **Expected result:** The link opens `/privacy`, the page is identified as the Privacy Policy, and browser Back returns to the landing page.
+
+#### LP-TC-25 — Read the landing-page privacy statements
+
 - **Priority:** P1
-
-#### LP-TC-29 — Read the privacy information on the landing page
-
-- **Preconditions:** Logged out.
-- **Test data:** “What We Never Store” and “What Minimal Data We Store” content.
+- **Preconditions:** Guest session; Privacy section visible.
+- **Safe test data:** “What We Never Store” and “What Minimal Data We Store”.
 - **Steps:**
-  1. Scroll to Privacy.
-  2. Read both groups and their bullet points.
-  3. Check that the two groups are visually distinguishable on mobile.
-- **Expected result:** Both groups and their statements are visible and readable. This checks the wording and display only; it does not verify backend data handling.
+  1. Read both groups and their visible bullet points.
+  2. Check that both groups can be read at mobile width.
+- **Expected result:** Both groups and their statements are visible and readable. This checks displayed wording only; it does not verify backend data handling.
+
+#### LP-TC-26 — Open and close the FAQ answers
+
 - **Priority:** P1
-
-### FAQ and remaining navigation
-
-#### LP-TC-30 — Open and close every FAQ answer
-
-- **Preconditions:** Logged out; FAQ is visible.
-- **Test data:** All seven visible FAQ questions.
+- **Preconditions:** Guest session; FAQ visible.
+- **Safe test data:** All seven FAQ question buttons.
 - **Steps:**
-  1. Check which answer is open when the page first loads.
-  2. Click each question once and read its answer.
-  3. Click the same question again.
-  4. Open a different question and observe whether the first one stays open or closes.
-- **Expected result:** Clicking a question shows or hides its answer, and the control communicates whether it is open. The page currently shows the first answer open. Whether opening another question should close the first is yes it should be closed on opening others.
-- **Priority:** P0
+  1. Check which answer is open on first load.
+  2. Open each question and read the answer.
+  3. Click an open question again.
+  4. Open a different question.
+- **Expected result:** The first answer is initially open. Clicking a question opens or closes its answer, and opening another question closes the previous one.
 
-#### LP-TC-31 — Use the FAQ with a keyboard
+#### LP-TC-27 — Use FAQ questions with the keyboard
 
-- **Preconditions:** Logged out; no mouse.
-- **Test data:** Tab, Enter and Space keys.
-- **Steps:**
-  1. Press Tab until the first FAQ question receives focus.
-  2. Press Enter or Space to open it.
-  3. Move to another question and open it the same way.
-- **Expected result:** Every FAQ question can be reached and opened from the keyboard; focus is visible and the open/closed state is announced.
 - **Priority:** P1
-
-#### LP-TC-32 — Use the final studio link
-
-- **Preconditions:** Logged out; do not sign in or submit content.
-- **Test data:** “Open Studio Free — No Card Needed” in the final call-to-action section.
+- **Preconditions:** Guest session; use no mouse.
+- **Safe test data:** Tab, Enter and Space.
 - **Steps:**
-  1. Scroll to the final call-to-action.
-  2. Check the link text.
-  3. Click it and check the destination.
-- **Expected result:** The link points to `/editor`. Stop there; do not continue into sign-in or submission flows and same as test case LP-TC-11.
+  1. Use Tab to focus a FAQ question.
+  2. Press Enter and check the answer.
+  3. Press Space on the focused question and check the answer again.
+- **Expected result:** Each FAQ button can be reached and toggled with Enter and Space. Focus and expanded state are visible or announced.
+
+### Footer and remaining navigation
+
+#### LP-TC-28 — Follow the final studio link
+
 - **Priority:** P1
-
-#### LP-TC-33 — Check footer links within MakeAPost
-
-- **Preconditions:** Logged out; footer is visible.
-- **Test data:** Product, Alternatives, Company and Legal links listed in the inventory.
+- **Preconditions:** Guest session; do not sign in.
+- **Safe test data:** Final “Open Studio Free — No Card Needed” link.
 - **Steps:**
-  1. Click each internal footer link separately.
-  2. Check that its destination matches the link purpose.
-  3. Use browser Back to return to the footer before checking the next link.
-  4. Do not sign in if a destination asks you to.
-- **Expected result:** Internal links open the matching MakeAPost page or a clear logged-out page. Account & Settings behavior while logged out is redirected to /setting page with showing same sign in with google box and free plan details with back to home button as above studio button cases.
+  1. Scroll to the final call to action.
+  2. Click its studio link.
+  3. Check the guest editor gate described in LP-TC-09.
+- **Expected result:** The link reaches `/editor` and shows the same sign-in-required message, Free Plan details and “Back to Home” control. Do not continue with Google sign-in.
+
+#### LP-TC-29 — Check footer links and the logged-out Settings page
+
 - **Priority:** P1
-
-#### LP-TC-34 — Check the featured section heading and description
-
-- **Preconditions:** Logged out; footer is visible. Check on desktop and mobile.
-- **Test data:** Heading “FEATURED & RECOGNIZED ON” and its description.
+- **Preconditions:** Guest session; footer visible.
+- **Safe test data:** Internal Product, Alternatives, Company and Legal links.
 - **Steps:**
-  1. Scroll to the “Featured and launched platforms” section in the footer.
-  2. Read the section heading and the short description beneath it.
-  3. Check that both are visible and readable on desktop and mobile.
-- **Expected result:** The section heading “FEATURED & RECOGNIZED ON” and its description (“Independently verified and listed across premier developer platforms and product launch directories.”) are displayed. Do not check or open any featured badges.
+  1. Follow each internal footer link, one at a time, except “Data Deletion”.
+  2. Check that each reaches its matching MakeAPost page.
+  3. Follow “Account & Settings” and check the guest gate.
+  4. Return to the landing page before the next link.
+  5. For “Data Deletion”, inspect its link destination only; do not start a deletion request.
+- **Expected result:** Internal links reach the page named by the link. `/settings` is guest-gated and shows the Google sign-in-required message, Free Plan details and “Back to Home”. No deletion request is started.
+
+#### LP-TC-30 — Check the featured section heading and description
+
 - **Priority:** P1
-
-#### LP-TC-35 — Check AI provider links
-
-- **Preconditions:** Logged out; footer AI links are visible. Do not sign in to external providers or send messages.
-- **Test data:** ChatGPT, Claude, Perplexity, Gemini, Copilot, Grok and DeepSeek.
+- **Preconditions:** Guest session; check at desktop and mobile widths.
+- **Safe test data:** “FEATURED & RECOGNIZED ON” and its description.
 - **Steps:**
-  1. Inspect each link destination.
-  2. Check that its destination matches the named provider.
-  3. If permitted, open a link and confirm the provider page appears, then return without signing in or sending a prompt.
-- **Expected result:** Each link points to the named AI provider. Provider outages and sign-in prompts are outside MakeAPost’s control.
+  1. Scroll to the featured section.
+  2. Read its heading and description at both widths.
+- **Expected result:** The heading and “Independently verified and listed across premier developer platforms and product launch directories.” description are visible and readable. Do not click badges.
+
+#### LP-TC-31 — Check AI provider link destinations without opening them
+
 - **Priority:** P2
-
-#### LP-TC-36 — Check AI agent and crawler links
-
-- **Preconditions:** Logged out; footer specification links are visible.
-- **Test data:** `/llms.txt`, `/llms-full.txt`, `/ai.txt`, `/ai-snapshot.json`, `/openapi.json`, `/sitemap.xml`, `/robots.txt`.
+- **Preconditions:** Guest session; footer visible.
+- **Safe test data:** ChatGPT, Claude, Perplexity, Gemini, Copilot, Grok and DeepSeek links.
 - **Steps:**
-  1. Open each link in turn.
-  2. Check that a document or structured data is displayed or downloaded.
-  3. For JSON/XML/text, check that the content is not an obvious browser error page.
-  4. Return to the landing page between links.
-- **Expected result:** Each link opens the corresponding type of resource. Exact required contents and schemas are fixed you can keep it in testing for future testing regression.
+  1. Inspect each link's destination host and target.
+  2. Do not open a link.
+- **Expected result:** Each link points to its named provider and is configured to open a separate tab. Do not send the prefilled query or sign in to a provider.
+
+#### LP-TC-32 — Open the public agent and crawler resources
+
+- **Priority:** P2
+- **Preconditions:** Guest session; footer resource links available.
+- **Safe test data:** `/llms.txt`, `/llms-full.txt`, `/ai.txt`, `/ai-snapshot.json`, `/openapi.json`, `/sitemap.xml` and `/robots.txt`.
+- **Steps:**
+  1. Open each public resource link using a GET request or browser navigation.
+  2. Check the response status, content type and that the response is not empty.
+- **Expected result:** Each resource returns a successful response with non-empty text or structured data. Do not infer a deeper schema requirement from this check.
+
+### Accessibility, history and runtime checks
+
+#### LP-TC-33 — Navigate the page using only a keyboard
+
 - **Priority:** P1
-
-### Accessibility and edge checks
-
-#### LP-TC-39 — Reach the controls using only a keyboard
-
-- **Preconditions:** Logged out; desktop keyboard available; do not use a mouse.
-- **Test data:** Tab, Shift+Tab, Enter and Space keys. Skip featured badge links.
+- **Preconditions:** Guest session; desktop keyboard; do not use a mouse.
+- **Safe test data:** Tab, Shift+Tab, Enter and Space.
 - **Steps:**
   1. Start at the top of the page.
-  2. Use Tab to move through links, buttons, FAQ questions and studio controls.
-  3. Use Shift+Tab to move backward.
-  4. Use Enter or Space on safe page controls; do not activate sign-in or plan buttons.
-- **Expected result:** Focus is visible, order makes sense, and the in-scope controls can be reached and operated. No keyboard trap prevents leaving a section.
-- **Priority:** P0
+  2. Use Tab and Shift+Tab to reach links, buttons, FAQ questions and demo controls.
+  3. Use Enter or Space on safe controls.
+  4. Do not activate sign-in, pricing, external provider, generation, upload or deletion controls.
+- **Expected result:** Focus is visible, follows a usable order and can leave every section. Safe controls can be reached without a keyboard trap.
 
-#### LP-TC-40 — Check basic page and control accessibility
+#### LP-TC-34 — Check page landmarks and control names
 
-- **Preconditions:** Logged out; accessibility inspector or screen reader is available.
-- **Test data:** Page headings, header/main/footer landmarks and in-scope buttons, links, sliders, menu, tabs and FAQ questions. Skip featured badge links and tool-color buttons.
+- **Priority:** P1
+- **Preconditions:** Guest session; browser accessibility inspector or screen reader available.
+- **Safe test data:** Page heading structure, landmarks, menu, tabs, sliders and FAQ buttons.
 - **Steps:**
-  1. Check that the page has one clear main heading and a sensible heading order.
-  2. Check that the header, main content and footer can be found as page landmarks.
-  3. Check that in-scope controls have understandable names and announce selected, expanded or disabled states when applicable.
-- **Expected result:** In-scope controls have names that explain their purpose, and their current state can be understood without relying only on appearance. Missing names or states should be recorded as failures.
-- **Priority:** P0
+  1. Check the page heading structure and header, main-content and footer landmarks.
+  2. Check the accessible name and state for the menu, tabs, sliders and FAQ buttons.
+- **Expected result:** The page has a clear main heading and usable header, main and footer landmarks. Each control has an understandable accessible name, and its state is exposed when applicable. Record missing names or landmarks as failures.
 
-#### LP-TC-43 — Check refresh and browser Back/Forward
+#### LP-TC-35 — Refresh and use browser Back and Forward
 
-- **Preconditions:** Logged out; landing page open.
-- **Test data:** `#problem`, `#features`, `#pricing`, `#privacy-architecture`, `#faq`.
+- **Priority:** P2
+- **Preconditions:** Guest session; landing page open.
+- **Safe test data:** The Problem and Pricing section links.
 - **Steps:**
-  1. Open each section using its navigation link.
+  1. Open The Problem section, then Pricing.
   2. Refresh the page.
-  3. Use browser Back and Forward.
-- **Expected result:** The landing page continues to load and its links remain usable. Whether refresh should preserve the scroll position is yes.
+  3. Use browser Back twice, then Forward twice.
+- **Expected result:** Refresh keeps the selected section reachable. Back returns through Pricing, The Problem and the page root; Forward moves through the same history again.
+
+#### LP-TC-36 — Check that missing video does not break the page
+
 - **Priority:** P2
-
-#### LP-TC-44 — Check how the page handles missing media or a slow connection
-
-- **Preconditions:** Logged out; use browser network controls only if available.
-- **Test data:** Block the demo video or throttle the connection; do not block the whole page permanently.
+- **Preconditions:** Guest session; browser can block the video request locally.
+- **Safe test data:** Block only the demo video file.
 - **Steps:**
-  1. Load the page with a slow connection.
-  2. Check that the main text and navigation appear.
-  3. Block the video and reload.
-  4. Check that the rest of the page remains usable.
-- **Expected result:** Missing video or slow loading does not make the whole landing page unusable. Exact offline support and video fallback wording are not decided suppose it as general.
+  1. Block the video file and reload the landing page.
+  2. Check the headline, header navigation and nearby content.
+- **Expected result:** The page remains usable when the video is unavailable. Exact fallback artwork or wording is not specified.
+
+#### LP-TC-37 — Check for page-breaking browser errors
+
 - **Priority:** P2
-
-#### LP-TC-45 — Check for page-breaking browser errors
-
-- **Preconditions:** Logged out; fresh browser session.
-- **Test data:** Browser console and failed first-party page requests.
+- **Preconditions:** Guest session; fresh browser session.
+- **Safe test data:** Browser console while using safe page controls.
 - **Steps:**
   1. Open the landing page.
-  2. Scroll through the whole page and use safe in-page controls.
-  3. Check the browser console for errors that stop page behavior.
-- **Expected result:** The page does not show a JavaScript error that prevents its visible controls from working. Record warnings separately; a warning alone is not automatically a failure.
-- **Priority:** P1
+  2. Scroll through it and use safe in-page controls.
+  3. Check the console for errors that stop visible controls from working.
+- **Expected result:** No console error prevents page navigation or safe controls from working. Record warnings separately; a warning by itself is not a failure.
 
 ## Coverage table
 
-| Page item | Test case IDs |
+| Page item | Test case IDs or scope note |
 |---|---|
-| Landing page and logged-out initial state | LP-TC-01 |
+| Landing page, guest state, page title and full-page content | LP-TC-01 |
 | Desktop layout | LP-TC-02 |
-| Mobile layout and menu | LP-TC-03, LP-TC-07 |
-| Header logo | LP-TC-06 |
-| The Problem, Studio & AI, Pricing, Privacy and FAQ header links | LP-TC-06 |
-| Mobile menu button and its five links | LP-TC-07, LP-TC-08 |
-| Sign In with Google buttons in header/pricing | Observed in inventory only; intentionally not tested because authentication is out of scope |
-| GET50 buttons | LP-TC-09 |
-| Claim 50% Off link | LP-TC-10 |
-| Header/hero Launch Studio Free and Open Studio Free links | LP-TC-11 |
-| See Before & After link and comparison example | LP-TC-02, LP-TC-03, LP-TC-12 |
-| Product demo video | LP-TC-13, LP-TC-44 |
-| Problem / one-tab workflow content | LP-TC-02, LP-TC-03 |
-| Switch to the 1-Tab Flow and Open Full Studio links | LP-TC-11 |
-| Undo and Redo buttons | LP-TC-15 |
-| Reset button | LP-TC-16 |
-| 70% Canvas and 30% Studio Controls buttons | LP-TC-17 |
-| Editor and AI Mode tabs | LP-TC-18 |
-| Aspect ratio buttons: auto, 16:9, 1:1, 4:5, 9:16 | LP-TC-19 |
-| Frame buttons: None, macOS, Neobrutal | LP-TC-20 |
-| Canvas Padding, Corner Radius and Drop Shadow sliders | LP-TC-21 |
-| Pointer, Box, Arrow, Text and Blur tools | LP-TC-22 |
-| Sunset, Cyber, Aurora, Obsidian and Pure White buttons | LP-TC-24 |
+| Mobile layout and document width | LP-TC-03 |
+| Header logo and The Problem, Studio & AI, Pricing, Privacy and FAQ links | LP-TC-04 |
+| Mobile menu button and its five section links | LP-TC-05, LP-TC-06 |
+| Header “Launch Studio Free” link | LP-TC-09 |
+| Header “Sign In with Google” | Inventory only; intentionally not activated |
+| “Claim 50% Off” | LP-TC-08 |
+| Offer “GET50” copy button and Pricing “COPY CODE: GET50” | LP-TC-07 |
+| Hero “Open Studio Free — No Card Needed” | LP-TC-09 |
+| “See Before & After” and comparison example | LP-TC-10 |
+| “Switch to the 1-Tab Flow” and “Open Full Studio” | LP-TC-09 |
+| Landing-page demo video | LP-TC-11, LP-TC-36 |
+| Problem and one-tab workflow content | LP-TC-02, LP-TC-03 |
+| Undo and Redo initial state and behavior | LP-TC-12, LP-TC-13, LP-TC-19 |
+| Reset and all demo settings | LP-TC-13 |
+| Mobile “70% Canvas” and “30% Studio Controls” | LP-TC-14 |
+| Editor and AI Mode tabs; platform and tone choices | LP-TC-15 |
+| AI Mode “Generate Demo Post” | Inventory only; intentionally not activated |
+| Aspect ratio: auto, 16:9, 1:1, 4:5, 9:16 | LP-TC-16 |
+| Frame style: None, macOS, Neobrutal | LP-TC-17 |
+| Canvas Padding, Corner Radius and Drop Shadow sliders | LP-TC-13, LP-TC-18, LP-TC-34 |
+| Pointer, Box, Arrow, Text and Blur annotation tools | LP-TC-13, LP-TC-19 |
+| Six tool-color buttons | Inventory only; intentionally not tested |
+| Sunset, Cyber, Aurora, Obsidian and Pure White backgrounds | LP-TC-13, LP-TC-20 |
 | Studio feature cards | LP-TC-02, LP-TC-03 |
-| Free, Pro and Advanced pricing cards and comparison table | LP-TC-25, LP-TC-27 |
-| Pricing buttons | LP-TC-26; no button is activated |
-| Read Full Privacy Policy link | LP-TC-28 |
-| Privacy claims on the landing page | LP-TC-29 |
-| Seven FAQ question buttons and answers | LP-TC-30, LP-TC-31 |
-| Final Open Studio Free link | LP-TC-32 |
-| Footer logo | LP-TC-33 |
-| Footer Product links | LP-TC-33 |
-| Footer Alternatives links | LP-TC-33 |
-| Footer Company links | LP-TC-33 |
-| Footer Legal links, including Privacy Policy and Data Deletion | LP-TC-33 |
-| Featured section heading and description | LP-TC-03, LP-TC-34 |
-| ChatGPT, Claude, Perplexity, Gemini, Copilot, Grok and DeepSeek links | LP-TC-35 |
-| `/llms.txt`, `/llms-full.txt`, `/ai.txt`, `/ai-snapshot.json`, `/openapi.json`, `/sitemap.xml`, `/robots.txt` | LP-TC-36 |
-| Keyboard focus across page | LP-TC-08, LP-TC-21, LP-TC-31, LP-TC-39 |
-| Page headings, landmarks, accessible names and interactive states | LP-TC-07, LP-TC-18, LP-TC-22, LP-TC-30, LP-TC-40 |
-| Refresh, Back and Forward behavior | LP-TC-43 |
-| Missing media and slow loading | LP-TC-13, LP-TC-44 |
-| Browser errors during page use | LP-TC-45 |
+| Studio demo file input | Inventory only; upload not tried because it may send a file to the live site |
+| Free, Pro and Advanced plan cards and comparison table | LP-TC-03, LP-TC-21 |
+| “Start Free with Google” and Pro/Advanced upgrade buttons | LP-TC-22; intentionally not activated |
+| Discount terms and plan references | LP-TC-23 |
+| Landing-page privacy statements | LP-TC-25 |
+| “Read Full Privacy Policy” and `/privacy` page | LP-TC-24 |
+| Seven FAQ buttons, answers and open/closed behavior | LP-TC-26, LP-TC-27 |
+| Final “Open Studio Free — No Card Needed” | LP-TC-28 |
+| Footer logo and Home link | LP-TC-29 |
+| Product links | LP-TC-29 |
+| Alternatives links | LP-TC-29 |
+| Company links | LP-TC-29 |
+| Legal links; Data Deletion destination only | LP-TC-29; no deletion request |
+| Account & Settings and guest-only `/settings` gate | LP-TC-29 |
+| Guest-only `/editor` gate, Free Plan details and Back to Home | LP-TC-09, LP-TC-28 |
+| Featured section title and description | LP-TC-30 |
+| Featured badge links | Inventory only; intentionally not clicked |
+| ChatGPT, Claude, Perplexity, Gemini, Copilot, Grok and DeepSeek links | LP-TC-31; destinations inspected, not opened |
+| `/llms.txt`, `/llms-full.txt`, `/ai.txt`, `/ai-snapshot.json`, `/openapi.json`, `/sitemap.xml`, `/robots.txt` | LP-TC-32 |
+| Keyboard navigation and visible focus | LP-TC-06, LP-TC-27, LP-TC-33 |
+| Heading structure, landmarks, accessible names and control states | LP-TC-05, LP-TC-15, LP-TC-18, LP-TC-26, LP-TC-34 |
+| Refresh, Back and Forward | LP-TC-35 |
+| Console errors while using safe controls | LP-TC-37 |
+
+## Suspected bugs observed during exploration
+
+These are observations to verify, not acceptable expected results:
+
+1. **FAQ Space key:** Enter opened a question, but Space did not toggle the focused question closed.
+2. **Missing main landmark:** The landing page exposed header/banner and footer landmarks, but no main landmark was found.
+3. **Slider names:** The three range inputs did not expose an `aria-label`, `aria-labelledby` or associated `<label>`.
+4. **Clipboard denied:** With clipboard permission removed, the copy action did not show “COPIED!”, no user-facing failure feedback was seen, and the browser console logged `Write permission denied`. The expected behavior is now set: show the same visible feedback as the allowed copy action even though clipboard content remains unchanged. LP-TC-07 checks this observed mismatch.
 
 ## Not checked or intentionally excluded
 
-- **Google sign-in and account behavior:** Intentionally excluded. This is a logged-out landing-page plan; do not sign in or create an account.
-- **Paid checkout, upgrades, subscriptions, billing and refunds:** Not tested. Plan buttons are only inspected; do not start checkout or enter payment information.
-- **Submitting a post, publishing to a social platform, or deleting data:** Not tested. These actions are outside the landing-page scope and could affect real data.
-- **Authenticated-only behavior:** Not tested. Account & Settings may ask for sign-in; stop there and do not enter credentials.
-- **Additional UI detail:** Separate cases for tablet breakpoints, zoom, before/after visual details, footer layout, decorative images, reduced motion and touch-target measurements are omitted to keep UI checks focused on the main desktop and mobile experience.
-- **Accessibility thresholds:** Dedicated contrast and color-based checks are out of scope.
-- **Exact demo behavior beyond what is visible:** Reset semantics, mobile layout split states, slider limits and video fallback are marked **NEEDS REVIEW** where the page does not make the answer clear.
-- **Featured badge links and images:** The badge links are listed in the inventory, but are intentionally not tested. LP-TC-34 checks only the featured section heading and description.
-- **Tool-color buttons and color/contrast checks:** These are intentionally not tested. LP-TC-23 was removed; later case IDs were kept unchanged to preserve references.
-- **External AI-provider website content and uptime:** AI-provider destinations may be unavailable or may change. The plan checks their destination, not their uptime or content quality.
-- **Machine-readable endpoint schemas:** The listed links can be opened, but required schemas/content need confirmation before deeper validation.
+- Google sign-in, account creation and authenticated behavior.
+- Checkout, payment, subscriptions, posting, publishing and deletion actions.
+- File upload; no file was sent to the live site.
+- AI post generation; no prompt was generated or sent.
+- External AI provider pages; their links include prefilled queries, so only their destinations were inspected.
+- Featured badges and their destinations; the featured section title and description were checked instead.
+- Tool-color interactions, color/contrast checks and decorative styling comparisons.
+- Backend data handling or the truth of displayed privacy claims.
+- Exact video fallback content, offline behavior, slow-network behavior, tablet widths, zoom, and touch-target measurements.

@@ -1,40 +1,115 @@
 import { test, expect } from '../../fixtures/landing-page.fixture.js';
 
-test.beforeEach(async ({ landingPage }) => {
+const ROOT_URL = 'https://makeapost.site/';
+const FAQ_QUESTIONS = [
+  'Do you store my private screenshots, client messages, or generated posts?',
+  'How does the Free Plan work, and what are the daily limits on Pro and Advanced?',
+  'Can I test the Studio and AI Post Mode without spending my daily credits?',
+  'How does 1-click posting work without connecting my X, LinkedIn, or Reddit account?',
+  'Can I hide the MakeAPost watermark or use my own brand handle?',
+  'How can I hide API keys, emails, or sensitive metrics in my screenshots?',
+  'How do billing, upgrades, and refunds/cancellations work?',
+];
+
+const FOOTER_LINKS = [
+  ['MakeAPost Logo MakeAPost', '/'],
+  ['Studio Editor', '/editor'],
+  ['Pricing Plans', '/#pricing'],
+  ['Creator Blog (100)', '/blog'],
+  ['Account & Settings', '/settings'],
+  ['Home', '/'],
+  ['vs Shots.so', '/alternatives/shots-so'],
+  ['vs Carbon', '/alternatives/carbon'],
+  ['vs Ray.so', '/alternatives/ray-so'],
+  ['vs Canva', '/alternatives/canva'],
+  ['vs Typefully & Buffer', '/alternatives/buffer-typefully'],
+  ['About MakeAPost', '/about'],
+  ['Founder', '/founder'],
+  ['Contact & Support', '/contact'],
+  ['Privacy Policy', '/privacy'],
+  ['Terms of Service', '/terms'],
+  ['No-Refund & Billing', '/refund'],
+];
+
+const AI_PROVIDERS = [
+  ['ChatGPT', 'chatgpt.com'],
+  ['Claude', 'claude.ai'],
+  ['Perplexity', 'www.perplexity.ai'],
+  ['Gemini', 'gemini.google.com'],
+  ['Copilot', 'copilot.microsoft.com'],
+  ['Grok', 'x.com'],
+  ['DeepSeek', 'chat.deepseek.com'],
+];
+
+const PUBLIC_RESOURCES = [
+  '/llms.txt',
+  '/llms-full.txt',
+  '/ai.txt',
+  '/ai-snapshot.json',
+  '/openapi.json',
+  '/sitemap.xml',
+  '/robots.txt',
+];
+
+test.beforeEach(async ({ landingPage, browserEvents }) => {
+  void browserEvents;
   await landingPage.goto();
 });
 
-test('LP-TC-01: landing page opens while logged out', async ({ page, landingPage }) => {
-  await expect(page).toHaveTitle(/MakeAPost — Screenshot Beautifier/);
+test('LP-TC-01 — open the landing page as a guest', { tag: '@p0' }, async ({ page, landingPage }) => {
+  await expect(page).toHaveTitle('MakeAPost — Screenshot Beautifier & AI Social Post Generator');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(landingPage.footer).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Sign In with Google' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign In with Google', exact: true })).toBeVisible();
 });
 
-test('LP-TC-02: desktop landing page content fits the viewport', async ({ page, landingPage }) => {
+test('LP-TC-02 — check the desktop layout', { tag: '@p1' }, async ({ page, landingPage }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await landingPage.goto();
 
-  await expect(page.getByRole('navigation', { name: 'Landing sections' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Start Free. Upgrade When You Scale.' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Frequently Asked Questions' })).toBeVisible();
+  await expect(landingPage.navigation).toBeVisible();
+  for (const heading of [
+    'Turn Raw Screenshots Into Viral Social Posts in 10 Seconds.',
+    'Old 4-Tab Chaos vs. MakeAPost 1-Tab Flow',
+    'Interactive Studio & Multi-Platform Preview',
+    'Start Free. Upgrade When You Scale.',
+    'Strict Data Minimalism. Honest by Design.',
+    'Frequently Asked Questions',
+    'Ready to Turn Your Next Screenshot Into a Post?',
+  ]) {
+    await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+  }
   await expect(landingPage.footer).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth))
     .toBeLessThanOrEqual(1440);
 });
 
-test('LP-TC-03: mobile landing page content fits the viewport', async ({ page, landingPage }) => {
+test('LP-TC-03 — check the mobile layout', { tag: '@p1' }, async ({ page, landingPage }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await landingPage.goto();
 
   await expect(landingPage.mobileMenuButton()).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(landingPage.footer).toBeVisible();
+  await expect(landingPage.studioButton('70% Canvas')).toBeVisible();
+  await expect(landingPage.studioButton('30% Studio Controls')).toBeVisible();
+
+  const table = page.getByRole('table');
+  await table.scrollIntoViewIfNeeded();
+  const tableBox = await table.boundingBox();
+  await page.mouse.move(tableBox.x + 120, tableBox.y + 40);
+  await page.mouse.wheel(240, 0);
+  await expect.poll(() => table.evaluate((element) => element.parentElement.scrollLeft))
+    .toBeGreaterThan(0);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth))
     .toBeLessThanOrEqual(390);
 });
 
-test('LP-TC-06: header links reach their sections and the logo returns home', async ({ page, landingPage }) => {
+test('LP-TC-04 — use the header links and logo', { tag: '@p1' }, async ({ page, landingPage }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await landingPage.goto();
+
   const destinations = [
     ['The Problem', 'problem'],
     ['Studio & AI', 'features'],
@@ -44,51 +119,58 @@ test('LP-TC-06: header links reach their sections and the logo returns home', as
   ];
 
   for (const [name, id] of destinations) {
-    const link = page.getByRole('navigation', { name: 'Landing sections' })
-      .getByRole('link', { name, exact: true });
+    const link = landingPage.sectionLink(name);
+    await expect(link).toHaveCount(1);
     await link.click();
     await expect(page).toHaveURL(new RegExp(`#${id}$`));
     await expect(landingPage.section(id)).toBeVisible();
   }
 
-  await landingPage.header.getByRole('link', { name: /MakeAPost Logo MakeAPost/ }).click();
-  await expect(page).toHaveURL('https://makeapost.site/');
+  await expect(landingPage.headerLogo()).toHaveCount(1);
+  await landingPage.headerLogo().click();
+  await expect(page).toHaveURL(ROOT_URL);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
-test('LP-TC-07: mobile menu opens, navigates and closes', async ({ page, landingPage }) => {
+test('LP-TC-05 — open, use and close the mobile menu', { tag: '@p1' }, async ({ page, landingPage }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await landingPage.goto();
 
   const menuButton = landingPage.mobileMenuButton();
+  await expect(menuButton).toHaveCount(1);
   await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
   await menuButton.click();
   await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
 
   for (const name of ['The Problem', 'Studio & AI', 'Pricing', 'Privacy', 'FAQ']) {
-    await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
+    const link = page.getByRole('link', { name, exact: true });
+    await expect(link).toHaveCount(1);
+    await expect(link).toBeVisible();
   }
 
-  await menuButton.click();
+  await page.getByRole('link', { name: 'Pricing', exact: true }).click();
+  await expect(page).toHaveURL(/#pricing$/);
   await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+
+  await landingPage.headerLogo().click();
+  await expect(page).toHaveURL(ROOT_URL);
   await menuButton.click();
   await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
-  await page.getByRole('link', { name: 'The Problem', exact: true }).click();
-  await expect(page).toHaveURL(/#problem$/);
+  await menuButton.click();
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('LP-TC-08: mobile menu works with the keyboard', async ({ page, landingPage }) => {
+test('LP-TC-06 — use the mobile menu with a keyboard', { tag: '@p1' }, async ({ page, landingPage }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await landingPage.goto();
 
   const menuButton = landingPage.mobileMenuButton();
-  for (let index = 0; index < 12; index += 1) {
+  for (let index = 0; index < 20; index += 1) {
     if (await menuButton.evaluate((element) => element === document.activeElement)) {
       break;
     }
     await page.keyboard.press('Tab');
   }
-
   await expect(menuButton).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
@@ -96,462 +178,669 @@ test('LP-TC-08: mobile menu works with the keyboard', async ({ page, landingPage
   await expect(page.getByRole('link', { name: 'The Problem', exact: true })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#problem$/);
+
+  await landingPage.headerLogo().click();
+  await expect(page).toHaveURL(ROOT_URL);
+  for (let index = 0; index < 20; index += 1) {
+    if (await menuButton.evaluate((element) => element === document.activeElement)) {
+      break;
+    }
+    await page.keyboard.press('Tab');
+  }
+  await expect(menuButton).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
 });
 
-test('LP-TC-09: GET50 button copies the offer code', async ({ page, context, landingPage }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'], {
-    origin: new URL(page.url()).origin,
-  });
+test('LP-TC-07 — copy the GET50 code', { tag: '@p1' }, async ({ browser, context, page, landingPage }) => {
+  const origin = new URL(page.url()).origin;
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
 
+  await expect(landingPage.studioButton('GET50')).toHaveCount(1);
   await landingPage.studioButton('GET50').click();
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText()))
-    .toBe('GET50');
+  await expect(page.getByText('COPIED!', { exact: true })).toBeVisible();
+  await page.evaluate(() => {
+    const field = document.createElement('textarea');
+    field.setAttribute('aria-label', 'Temporary clipboard check');
+    field.style.position = 'fixed';
+    field.style.left = '0';
+    field.style.top = '0';
+    document.body.append(field);
+  });
+  const temporaryField = page.getByRole('textbox', { name: 'Temporary clipboard check', exact: true });
+  await temporaryField.focus();
+  await page.keyboard.press('Control+V');
+  await expect(temporaryField).toHaveValue('GET50');
+
+  await landingPage.studioButton('COPY CODE: GET50').click();
+  await expect(page.getByText('COPIED GET50!', { exact: true })).toBeVisible();
+
+  const deniedContext = await browser.newContext({
+    baseURL: 'https://makeapost.site',
+    permissions: ['clipboard-read'],
+    viewport: { width: 1440, height: 900 },
+  });
+  try {
+    const deniedPage = await deniedContext.newPage();
+    await deniedPage.goto('/');
+    const writePermission = await deniedPage.evaluate(() =>
+      navigator.permissions.query({ name: 'clipboard-write' }).then((permission) => permission.state));
+    expect(writePermission).toBe('denied');
+    await deniedPage.getByRole('button', { name: 'COPY CODE: GET50', exact: true }).click();
+    await expect(deniedPage.getByText('COPIED GET50!', { exact: true })).toBeVisible();
+  } finally {
+    await deniedContext.close();
+  }
 });
 
-test('LP-TC-10: Claim 50% Off moves to pricing', async ({ page, landingPage }) => {
-  await landingPage.sectionLink('Claim 50% Off').click();
+test('LP-TC-08 — follow Claim 50% Off', { tag: '@p1' }, async ({ page }) => {
+  const claimLink = page.getByRole('link', { name: 'Claim 50% Off', exact: true });
+  await expect(claimLink).toHaveCount(1);
+  await claimLink.click();
 
   await expect(page).toHaveURL(/#pricing$/);
-  await expect(page.getByRole('heading', { name: 'Start Free. Upgrade When You Scale.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Start Free. Upgrade When You Scale.', exact: true }))
+    .toBeVisible();
 });
 
-test('LP-TC-11: studio links show the logged-out editor gate and return home', async ({ page, landingPage }) => {
+test('LP-TC-09 — follow the studio links to the guest editor gate', { tag: '@p0' }, async ({ page, landingPage }) => {
   const studioLinks = [
-    landingPage.editorLink('Launch Studio Free'),
-    landingPage.editorLink('Open Studio Free — No Card Needed').first(),
-    landingPage.editorLink('Switch to the 1-Tab Flow'),
-    landingPage.editorLink('Open Full Studio'),
+    ['Launch Studio Free', () => page.getByRole('banner').getByRole('link', { name: 'Launch Studio Free', exact: true })],
+    ['Open Studio Free — No Card Needed', () => landingPage.heroStudioLink()],
+    ['Switch to the 1-Tab Flow', () => page.getByRole('link', { name: 'Switch to the 1-Tab Flow', exact: true })],
+    ['Open Full Studio', () => page.getByRole('link', { name: 'Open Full Studio', exact: true })],
   ];
 
-  for (const link of studioLinks) {
-    await link.click();
-    await expect(page).toHaveURL(/\/editor$/);
-    await expect(landingPage.editorGateHeading()).toBeVisible();
-    await expect(page.getByText('5 image edits/day', { exact: false })).toBeVisible();
-    await expect(page.getByText('1 AI post per platform/day', { exact: false })).toBeVisible();
-    await expect(landingPage.backToHomeLink()).toBeVisible();
+  for (const [name, getLink] of studioLinks) {
+    await test.step(`Follow ${name}`, async () => {
+      const link = getLink();
+      await expect(link).toHaveCount(1);
+      await link.click();
+      await expect(page).toHaveURL(new URL('/editor', ROOT_URL).toString());
+      await expect(landingPage.editorGateMessage()).toBeVisible();
+      await expect(landingPage.editorSignInPrompt()).toBeVisible();
+      await expect(page.getByText(/5 image edits\/day/)).toBeVisible();
+      await expect(page.getByText(/1 AI post per platform\/day/)).toBeVisible();
+      await expect(page.getByText('Continue with Google', { exact: true })).toBeVisible();
+      await expect(landingPage.backToHomeLink()).toBeVisible();
 
-    await landingPage.backToHomeLink().click();
-    await expect(page).toHaveURL('https://makeapost.site/');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await landingPage.backToHomeLink().click();
+      await expect(page).toHaveURL(ROOT_URL);
+    });
   }
 });
 
-test('LP-TC-12: See Before & After reaches the comparison example', async ({ page, landingPage }) => {
-  await landingPage.sectionLink('See Before & After').click();
+test('LP-TC-10 — follow See Before & After', { tag: '@p1' }, async ({ page }) => {
+  const link = page.getByRole('link', { name: 'See Before & After', exact: true });
+  await expect(link).toHaveCount(1);
+  await link.click();
 
   await expect(page).toHaveURL(/#before-after$/);
-  await expect(page.getByText('BEFORE: RAW UNEDITED SCREENSHOT')).toBeVisible();
-  await expect(page.getByText('AFTER: MAKEAPOST 1-TAB OUTPUT')).toBeVisible();
+  await expect(page.getByText('BEFORE: RAW UNEDITED SCREENSHOT', { exact: true })).toBeVisible();
+  await expect(page.getByText('AFTER: MAKEAPOST 1-TAB OUTPUT', { exact: true })).toBeVisible();
 });
 
-test('LP-TC-13: product demo video is present and does not break the page', async ({ page, landingPage }) => {
-  const video = landingPage.video();
-
-  for (const [width, height] of [[1440, 900], [390, 844]]) {
-    await page.setViewportSize({ width, height });
+test('LP-TC-11 — check the demo video area', { tag: '@p1' }, async ({ page, landingPage }) => {
+  for (const viewport of [[1440, 900], [390, 844]]) {
+    await page.setViewportSize({ width: viewport[0], height: viewport[1] });
     await landingPage.goto();
-    await expect(video).toBeVisible();
-    await expect(video).toHaveAttribute('controls', '');
+    await expect(landingPage.video()).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    if (viewport[0] === 390) {
+      await expect(landingPage.mobileMenuButton()).toBeVisible();
+    } else {
+      await expect(landingPage.navigation).toBeVisible();
+    }
   }
 });
 
-test('LP-TC-15: Undo and Redo start disabled', async ({ landingPage }) => {
+test('LP-TC-12 — check the initial Undo and Redo state', { tag: '@p1' }, async ({ landingPage }) => {
   await expect(landingPage.studioButton('Undo')).toBeDisabled();
   await expect(landingPage.studioButton('Redo')).toBeDisabled();
 });
 
-test('LP-TC-16: Reset restores the studio demo settings', async ({ page, landingPage }) => {
-  const initialCanvasSize = await landingPage.canvas().evaluate((canvas) => ({
-    width: canvas.width,
-    height: canvas.height,
+test('LP-TC-13 — reset all Studio demo changes', { tag: '@p1' }, async ({ page, landingPage }) => {
+  const canvas = landingPage.canvas();
+  const initialSignature = await landingPage.canvasSignature();
+  const initialDimensions = await canvas.evaluate((element) => ({
+    width: element.width,
+    height: element.height,
   }));
+  const initialBackground = await landingPage.backgroundStatus();
 
-  await landingPage.studioButton('9:16').click();
-  await landingPage.studioButton('Neobrutal').click();
-  await landingPage.slider(0).press('End');
-  await landingPage.slider(1).press('End');
-  await landingPage.slider(2).press('End');
-  await landingPage.studioButton('Blur').click();
-  await landingPage.studioButton('Sunset').click();
-  await landingPage.studioButton('Reset').click();
+  await test.step('Change the ratio, frame, background and slider', async () => {
+    await landingPage.studioButton('9:16').click();
+    await landingPage.studioButton('Neobrutal').click();
+    await landingPage.slider(0).press('End');
+    await landingPage.studioButton('Sunset').click();
+  });
+
+  await test.step('Add one local annotation and reset the demo', async () => {
+    await landingPage.studioButton('Box').click();
+    await canvas.scrollIntoViewIfNeeded();
+    const bounds = await canvas.boundingBox();
+    await page.mouse.move(bounds.x + 80, bounds.y + 80);
+    await page.mouse.down();
+    await page.mouse.move(bounds.x + 220, bounds.y + 220, { steps: 10 });
+    await page.mouse.up();
+    await expect(landingPage.annotationCounter()).toHaveText(/Annotations \(1\)/);
+    await landingPage.studioButton('Reset').click();
+  });
 
   await expect(landingPage.slider(0)).toHaveValue('40');
   await expect(landingPage.slider(1)).toHaveValue('14');
   await expect(landingPage.slider(2)).toHaveValue('24');
-  await expect.poll(() => landingPage.canvas().evaluate((canvas) => ({
-    width: canvas.width,
-    height: canvas.height,
-  }))).toEqual(initialCanvasSize);
+  await expect.poll(() => landingPage.backgroundStatus()).toContain('Cyber');
+  await expect(landingPage.annotationCounter()).toHaveText(/Annotations \(0\)/);
+  await expect(landingPage.studioButton('Undo')).toBeDisabled();
+  await expect(landingPage.studioButton('Redo')).toBeDisabled();
+  await expect.poll(() => canvas.evaluate((element) => ({
+    width: element.width,
+    height: element.height,
+  }))).toEqual(initialDimensions);
+  await expect.poll(() => landingPage.canvasSignature()).toBe(initialSignature);
+  expect(initialBackground).toContain('Cyber');
 });
 
-test('LP-TC-17: mobile canvas and controls layout buttons remain usable', async ({ page, landingPage }) => {
+test('LP-TC-14 — switch the mobile Studio layout', { tag: '@p1' }, async ({ page, landingPage }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await landingPage.goto();
 
-  await landingPage.studioButton('30% Studio Controls').click();
-  await expect(page.getByRole('complementary')).toBeVisible();
+  const canvas = landingPage.canvas();
+  const controls = page.getByRole('complementary');
   await landingPage.studioButton('70% Canvas').click();
-  await expect(landingPage.canvas()).toBeVisible();
+  await expect(canvas).toBeVisible();
+  await expect(controls).toBeHidden();
+
   await landingPage.studioButton('30% Studio Controls').click();
-  await expect(page.getByRole('complementary')).toBeVisible();
+  await expect(controls).toBeVisible();
+  await expect(canvas).toBeHidden();
 });
 
-test('LP-TC-18: Editor and AI Mode tabs switch the demo view', async ({ page, landingPage }) => {
+test('LP-TC-15 — switch Editor and AI Mode without generating a post', { tag: '@p1' }, async ({ page, landingPage }) => {
   await landingPage.studioButton('2. AI Mode').click();
   await expect(page.getByText('Target Platform', { exact: true })).toBeVisible();
-  await expect(page.getByText('DEMO • FIXED COPY', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'LinkedIn Icon LinkedIn', exact: true })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Viral Hook', exact: true })).toHaveCount(1);
+
+  const platform = page.getByRole('button', { name: 'LinkedIn Icon LinkedIn', exact: true });
+  const tone = landingPage.studioButton('Viral Hook');
+  await platform.click();
+  await tone.click();
+  await expect(platform).toHaveClass(/page_platformTabActive/);
+  await expect(tone).toHaveClass(/page_miniChipActive/);
   await expect(landingPage.studioButton('Generate Demo Post')).toBeVisible();
 
   await landingPage.studioButton('1. Editor').click();
   await expect(page.getByText('1. Aspect Ratio', { exact: true })).toBeVisible();
 });
 
-test('LP-TC-19: aspect ratio choices update the preview', async ({ landingPage }) => {
-  const expectedRatios = [
+test('LP-TC-16 — change every aspect ratio', { tag: '@p1' }, async ({ page, landingPage }) => {
+  const canvas = landingPage.canvas();
+  const originalDimensions = await canvas.evaluate((element) => ({
+    width: element.width,
+    height: element.height,
+  }));
+  const ratios = [
     ['16:9', 16 / 9],
     ['1:1', 1],
     ['4:5', 4 / 5],
     ['9:16', 9 / 16],
   ];
 
-  for (const [label, ratio] of expectedRatios) {
-    await landingPage.studioButton(label).click();
-    const actualRatio = await landingPage.canvas().evaluate((canvas) => canvas.width / canvas.height);
-    expect(actualRatio).toBeCloseTo(ratio, 1);
-  }
-
-  await landingPage.studioButton('auto').click();
-  await expect(landingPage.canvas()).toBeVisible();
-});
-
-test('LP-TC-20: frame style choices can be selected', async ({ landingPage }) => {
-  for (const label of ['None', 'macOS', 'Neobrutal']) {
-    const button = landingPage.studioButton(label);
+  for (const [name, expectedRatio] of ratios) {
+    const button = landingPage.studioButton(name);
+    await expect(button).toHaveCount(1);
     await button.click();
-    await expect(button).toBeVisible();
-    await expect.poll(() => button.evaluate((element) =>
-      getComputedStyle(element).boxShadow !== 'none')).toBe(true);
+    const actualRatio = await canvas.evaluate((element) => element.width / element.height);
+    expect(actualRatio).toBeCloseTo(expectedRatio, 1);
+    const selectedColor = await button.evaluate((element) => getComputedStyle(element).backgroundColor);
+    const otherRatio = landingPage.studioButton(name === 'auto' ? '16:9' : 'auto');
+    const otherColor = await otherRatio.evaluate((element) => getComputedStyle(element).backgroundColor);
+    expect(selectedColor).not.toBe(otherColor);
   }
+
+  const autoButton = landingPage.studioButton('auto');
+  await autoButton.click();
+  const autoColor = await autoButton.evaluate((element) => getComputedStyle(element).backgroundColor);
+  const inactiveRatioColor = await landingPage.studioButton('16:9')
+    .evaluate((element) => getComputedStyle(element).backgroundColor);
+  expect(autoColor).not.toBe(inactiveRatioColor);
+  await expect.poll(() => canvas.evaluate((element) => ({
+    width: element.width,
+    height: element.height,
+  }))).toEqual(originalDimensions);
+  await landingPage.studioButton('9:16').click();
+  const portraitDimensions = await canvas.evaluate((element) => ({
+    width: element.width,
+    height: element.height,
+  }));
+  await landingPage.studioButton('9:16').click();
+  await expect.poll(() => canvas.evaluate((element) => ({
+    width: element.width,
+    height: element.height,
+  }))).toEqual(portraitDimensions);
 });
 
-test('LP-TC-21: sliders use the documented ranges and support keyboard input', async ({ landingPage }) => {
-  const expectedRanges = [
-    { min: '0', max: '120', initial: '40' },
-    { min: '0', max: '32', initial: '14' },
-    { min: '0', max: '60', initial: '24' },
+test('LP-TC-17 — change each frame style', { tag: '@p1' }, async ({ landingPage }) => {
+  const frameChoices = [
+    ['None', 'Neobrutal'],
+    ['macOS', 'Neobrutal'],
+    ['Neobrutal', 'None'],
   ];
 
-  for (const [index, range] of expectedRanges.entries()) {
+  for (const [name, alternate] of frameChoices) {
+    await landingPage.studioButton(alternate).click();
+    const before = await landingPage.canvasSignature();
+    await landingPage.studioButton(name).click();
+    await expect.poll(() => landingPage.canvasSignature()).not.toBe(before);
+  }
+});
+
+test('LP-TC-18 — move each Studio slider to its limits', { tag: '@p1' }, async ({ landingPage }) => {
+  test.setTimeout(60_000);
+  const ranges = [
+    { name: 'Canvas Padding', min: 0, max: 120, initial: 40 },
+    { name: 'Corner Radius', min: 0, max: 32, initial: 14 },
+    { name: 'Drop Shadow', min: 0, max: 60, initial: 24 },
+  ];
+
+  for (const [index, range] of ranges.entries()) {
     const slider = landingPage.slider(index);
-    await expect(slider).toHaveAttribute('min', range.min);
-    await expect(slider).toHaveAttribute('max', range.max);
+    await expect(slider).toHaveAttribute('min', String(range.min));
+    await expect(slider).toHaveAttribute('max', String(range.max));
+    await expect(landingPage.sliderLabel(range.name)).toBeVisible();
+    await expect.soft(slider).toHaveAccessibleName(range.name, { timeout: 100 });
 
+    let before = await landingPage.canvasSignature();
     await slider.press('Home');
-    await expect(slider).toHaveValue(range.min);
+    await expect(slider).toHaveValue(String(range.min));
+    await expect.poll(() => landingPage.sliderDisplay(range.name)).toContain(`${range.min}px`);
+    await expect.poll(() => landingPage.canvasSignature()).not.toBe(before);
+
+    before = await landingPage.canvasSignature();
+    const midpoint = Math.floor((range.max - range.min) / 2);
+    const pageStep = Math.max(1, Math.round((range.max - range.min) / 10));
+    const pageSteps = Math.floor((midpoint - range.min) / pageStep);
+    for (let step = 0; step < pageSteps; step += 1) {
+      await slider.press('PageUp');
+    }
+    const currentValue = Number(await slider.inputValue());
+    for (let step = currentValue; step < midpoint; step += 1) {
+      await slider.press('ArrowRight');
+    }
+    await expect(slider).toHaveValue(String(midpoint));
+    await expect.poll(() => landingPage.sliderDisplay(range.name)).toContain(`${midpoint}px`);
+    await expect.poll(() => landingPage.canvasSignature()).not.toBe(before);
+
+    before = await landingPage.canvasSignature();
     await slider.press('End');
-    await expect(slider).toHaveValue(range.max);
-    await slider.fill(range.initial);
-    await expect(slider).toHaveValue(range.initial);
+    await expect(slider).toHaveValue(String(range.max));
+    await expect.poll(() => landingPage.sliderDisplay(range.name)).toContain(`${range.max}px`);
+    await expect.poll(() => landingPage.canvasSignature()).not.toBe(before);
   }
 });
 
-test('LP-TC-22: annotation tools update the selected tool label', async ({ page, landingPage }) => {
-  for (const label of ['Pointer', 'Box', 'Arrow', 'Text', 'Blur']) {
-    await landingPage.studioButton(label).click();
-    await expect(page.getByText(`${label}:`, { exact: true })).toBeVisible();
+test('LP-TC-19 — select annotation tools and use Box with Undo and Redo', { tag: '@p1' }, async ({ page, landingPage }) => {
+  for (const name of ['Pointer', 'Box', 'Arrow', 'Text', 'Blur']) {
+    const tool = landingPage.studioButton(name);
+    await tool.click();
+    await expect(page.getByText(`${name}:`, { exact: true })).toBeVisible();
+    const selectedColor = await tool.evaluate((element) => getComputedStyle(element).backgroundColor);
+    const otherTool = landingPage.studioButton(name === 'Pointer' ? 'Box' : 'Pointer');
+    const otherColor = await otherTool.evaluate((element) => getComputedStyle(element).backgroundColor);
+    expect(selectedColor).not.toBe(otherColor);
   }
+
+  await landingPage.studioButton('Box').click();
+  const canvas = landingPage.canvas();
+  const before = await landingPage.canvasSignature();
+  await canvas.scrollIntoViewIfNeeded();
+  const bounds = await canvas.boundingBox();
+  await page.mouse.move(bounds.x + 80, bounds.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + 220, bounds.y + 220, { steps: 10 });
+  await page.mouse.up();
+  await expect(landingPage.annotationCounter()).toHaveText(/Annotations \(1\)/);
+  await expect.poll(() => landingPage.canvasSignature()).not.toBe(before);
+  await expect(landingPage.studioButton('Undo')).toBeEnabled();
+  await expect(landingPage.studioButton('Redo')).toBeDisabled();
+
+  await landingPage.studioButton('Undo').click();
+  await expect(landingPage.annotationCounter()).toHaveText(/Annotations \(0\)/);
+  await expect(landingPage.studioButton('Undo')).toBeDisabled();
+  await expect(landingPage.studioButton('Redo')).toBeEnabled();
+
+  await landingPage.studioButton('Redo').click();
+  await expect(landingPage.annotationCounter()).toHaveText(/Annotations \(1\)/);
+  await expect(landingPage.studioButton('Undo')).toBeEnabled();
+  await expect(landingPage.studioButton('Redo')).toBeDisabled();
 });
 
-test('LP-TC-24: studio backgrounds can be selected repeatedly', async ({ landingPage }) => {
-  for (const label of ['Sunset', 'Cyber', 'Aurora', 'Obsidian', 'Pure White', 'Sunset']) {
-    const button = landingPage.studioButton(label);
+test('LP-TC-20 — select every Studio background', { tag: '@p1' }, async ({ landingPage }) => {
+  const choices = [
+    ['Sunset', 'Sunset'],
+    ['Cyber', 'Cyber'],
+    ['Aurora', 'Aurora'],
+    ['Obsidian', '#09090B'],
+    ['Pure White', '#FFFFFF'],
+  ];
+
+  for (const [name, displayedValue] of choices) {
+    const before = await landingPage.canvasSignature();
+    const button = landingPage.studioButton(name);
+    await expect(button).toHaveCount(1);
     await button.click();
-    await expect(button).toBeVisible();
+    await expect.poll(() => landingPage.backgroundStatus()).toContain(displayedValue);
+    await expect(button).toHaveAttribute('style', /scale\(1\.05\)/);
+    await expect.poll(() => landingPage.canvasSignature()).not.toBe(before);
   }
+
+  const repeatedChoice = landingPage.studioButton('Pure White');
+  const selectedSignature = await landingPage.canvasSignature();
+  await repeatedChoice.click();
+  await expect.poll(() => landingPage.canvasSignature()).toBe(selectedSignature);
 });
 
-test('LP-TC-25: pricing cards and comparison table are readable on desktop and mobile', async ({ page, landingPage }) => {
-  for (const [width, height] of [[1440, 900], [390, 844]]) {
-    await page.setViewportSize({ width, height });
+test('LP-TC-21 — read plans and comparison table on desktop and mobile', { tag: '@p1' }, async ({ page, landingPage }) => {
+  for (const viewport of [[1440, 900], [390, 844]]) {
+    await page.setViewportSize({ width: viewport[0], height: viewport[1] });
     await landingPage.goto();
 
     await expect(page.getByText('$0/month', { exact: true })).toBeVisible();
     await expect(page.getByText('$7/month', { exact: true })).toBeVisible();
     await expect(page.getByText('$15/month', { exact: true })).toBeVisible();
-
+    for (const planName of ['Free', 'Pro', 'Advanced']) {
+      await expect(page.getByText(planName, { exact: true })).toBeVisible();
+    }
     const table = page.getByRole('table');
     await expect(table).toBeVisible();
-    await expect(table.getByRole('columnheader', { name: 'Feature' })).toBeVisible();
+    for (const name of ['Feature', 'Free ($0/mo)', 'Pro ($7/mo)', 'Advanced ($15/mo)']) {
+      await expect(table.getByRole('columnheader', { name, exact: true })).toBeVisible();
+    }
 
-    if (width === 390) {
-      const overflow = await table.evaluate((element) => {
-        const container = element.parentElement;
-        return {
-          tableWidth: element.scrollWidth,
-          containerWidth: container.clientWidth,
-          overflowX: getComputedStyle(container).overflowX,
-        };
-      });
-      expect(overflow.tableWidth).toBeGreaterThan(overflow.containerWidth);
-      expect(['auto', 'scroll']).toContain(overflow.overflowX);
+    if (viewport[0] === 390) {
+      await table.scrollIntoViewIfNeeded();
+      const bounds = await table.boundingBox();
+      await page.mouse.move(bounds.x + 120, bounds.y + 40);
+      await page.mouse.wheel(240, 0);
+      await expect.poll(() => table.evaluate((element) => element.parentElement.scrollLeft))
+        .toBeGreaterThan(0);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+        .toBeLessThanOrEqual(390);
     }
   }
 });
 
-test('LP-TC-26: pricing actions are visible but not activated', async ({ page, landingPage }) => {
-  await expect(page.getByRole('button', { name: 'Start Free with Google' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Upgrade for Powerful Experience — \$7\/mo/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Upgrade for Powerful Experience — \$15\/mo/ })).toBeVisible();
-  await expect(landingPage.footer).toBeVisible();
+test('LP-TC-22 — inspect plan buttons without starting sign-in or checkout', { tag: '@p1' }, async ({ page }) => {
+  await expect(page.getByRole('button', { name: 'Start Free with Google', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Upgrade for Powerful Experience — $7/mo', exact: true }))
+    .toBeVisible();
+  await expect(page.getByRole('button', { name: 'Upgrade for Powerful Experience — $15/mo', exact: true }))
+    .toBeVisible();
 });
 
-test('LP-TC-27: GET50 discount details are consistent', async ({ page }) => {
+test('LP-TC-23 — compare the offer details', { tag: '@p1' }, async ({ page }) => {
   await expect(page.getByRole('button', { name: 'GET50', exact: true })).toBeVisible();
   await expect(page.getByText('50% OFF Pro & Advanced Plans — Use Code:', { exact: true })).toBeVisible();
-  await expect(page.getByText(/Get 50% OFF Pro \(\$3\.50\/mo\) or Advanced \(\$7\.50\/mo\)/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'COPY CODE: GET50' })).toBeVisible();
+  await expect(page.getByText(/Get 50% OFF Pro \(\$3\.50\/mo\) or Advanced \(\$7\.50\/mo\)/))
+    .toBeVisible();
+  await expect(page.getByRole('button', { name: 'COPY CODE: GET50', exact: true })).toBeVisible();
 });
 
-test('LP-TC-28: Privacy Policy link opens the policy page', async ({ page, landingPage }) => {
-  await landingPage.sectionLink('Read Full Privacy Policy').click();
+test('LP-TC-24 — open the full Privacy Policy', { tag: '@p1' }, async ({ page }) => {
+  await page.getByRole('link', { name: 'Read Full Privacy Policy', exact: true }).click();
 
-  await expect(page).toHaveURL(/\/privacy$/);
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page).toHaveURL(new URL('/privacy', ROOT_URL).toString());
+  await expect(page.getByRole('heading', { level: 1, name: /Privacy Policy/i })).toBeVisible();
   await page.goBack();
-  await expect(page).toHaveURL('https://makeapost.site/');
+  await expect(page).toHaveURL(ROOT_URL);
 });
 
-test('LP-TC-29: landing page explains what data is and is not stored', async ({ page }) => {
-  await expect(page.getByText('WHAT WE NEVER STORE', { exact: true })).toBeVisible();
-  await expect(page.getByText('WHAT MINIMAL DATA WE STORE', { exact: true })).toBeVisible();
-  await expect(page.getByText('Zero uploaded screenshots', { exact: false })).toBeVisible();
-  await expect(page.getByText('Google OAuth identity', { exact: false })).toBeVisible();
+test('LP-TC-25 — read the landing-page privacy statements', { tag: '@p1' }, async ({ page, landingPage }) => {
+  for (const viewport of [[1440, 900], [390, 844]]) {
+    await page.setViewportSize({ width: viewport[0], height: viewport[1] });
+    await landingPage.goto();
+    await expect(page.getByText('WHAT WE NEVER STORE', { exact: true })).toBeVisible();
+    await expect(page.getByText('WHAT MINIMAL DATA WE STORE', { exact: true })).toBeVisible();
+    await expect(page.getByText('Zero uploaded screenshots', { exact: false })).toBeVisible();
+    await expect(page.getByText('Google OAuth identity', { exact: false })).toBeVisible();
+  }
 });
 
-test('LP-TC-30: FAQ answers open one at a time and can be closed', async ({ page, landingPage }) => {
-  const questions = [
-    'Do you store my private screenshots, client messages, or generated posts?',
-    'How does the Free Plan work, and what are the daily limits on Pro and Advanced?',
-    'Can I test the Studio and AI Post Mode without spending my daily credits?',
-    'How does 1-click posting work without connecting my X, LinkedIn, or Reddit account?',
-    'Can I hide the MakeAPost watermark or use my own brand handle?',
-    'How can I hide API keys, emails, or sensitive metrics in my screenshots?',
-    'How do billing, upgrades, and refunds/cancellations work?',
-  ];
+test('LP-TC-26 — open and close every FAQ answer', { tag: '@p1' }, async ({ landingPage }) => {
+  await expect(landingPage.faqQuestion(FAQ_QUESTIONS[0])).toHaveAttribute('aria-expanded', 'true');
+  await expect.poll(() => landingPage.faqItemText(FAQ_QUESTIONS[0]))
+    .not.toBe(FAQ_QUESTIONS[0]);
 
-  const firstQuestion = landingPage.faqQuestion(questions[0]);
-  await expect(firstQuestion).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByText(/Never\. All canvas framing/)).toBeVisible();
+  let previouslyOpen = landingPage.faqQuestion(FAQ_QUESTIONS[0]);
+  for (const name of FAQ_QUESTIONS.slice(1)) {
+    const question = landingPage.faqQuestion(name);
+    await question.click();
+    await expect(question).toHaveAttribute('aria-expanded', 'true');
+    await expect.poll(() => landingPage.faqItemText(name)).not.toBe(name);
+    await expect(previouslyOpen).toHaveAttribute('aria-expanded', 'false');
+    previouslyOpen = question;
+  }
+
+  await previouslyOpen.click();
+  await expect(previouslyOpen).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('LP-TC-27 — use FAQ questions with Enter and Space', { tag: '@p1' }, async ({ page, landingPage }) => {
+  const questions = FAQ_QUESTIONS.map((name) => landingPage.faqQuestion(name));
+  const firstQuestion = questions[0];
+  for (let index = 0; index < 100; index += 1) {
+    if (await firstQuestion.evaluate((element) => element === document.activeElement)) {
+      break;
+    }
+    await page.keyboard.press('Tab');
+  }
+  await expect(firstQuestion).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await expect(firstQuestion).toHaveAttribute('aria-expanded', 'false');
+  await page.keyboard.press('Space');
+  await expect.soft(firstQuestion).toHaveAttribute('aria-expanded', 'true', { timeout: 100 });
 
   for (const question of questions.slice(1)) {
-    const current = landingPage.faqQuestion(question);
-    await current.click();
-    await expect(current).toHaveAttribute('aria-expanded', 'true');
-    for (const other of questions.filter((item) => item !== question)) {
-      await expect(landingPage.faqQuestion(other)).toHaveAttribute('aria-expanded', 'false');
-    }
+    await page.keyboard.press('Tab');
+    await expect(question).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(question).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Space');
+    await expect.soft(question).toHaveAttribute('aria-expanded', 'false', { timeout: 100 });
   }
-
-  await firstQuestion.click();
-  await expect(firstQuestion).toHaveAttribute('aria-expanded', 'true');
-  await firstQuestion.click();
-  await expect(firstQuestion).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('LP-TC-31: FAQ questions can be opened with the keyboard', async ({ page, landingPage }) => {
-  const question = landingPage.faqQuestion(
-    'How does the Free Plan work, and what are the daily limits on Pro and Advanced?',
-  );
+test('LP-TC-28 — follow the final studio link', { tag: '@p1' }, async ({ page, landingPage }) => {
+  const link = landingPage.finalStudioLink();
+  await expect(link).toHaveCount(1);
+  await link.click();
 
-  await question.focus();
-  await page.keyboard.press('Enter');
-  await expect(question).toHaveAttribute('aria-expanded', 'true');
-  await page.keyboard.press('Space');
-  await expect(question).toHaveAttribute('aria-expanded', 'false');
-});
-
-test('LP-TC-32: final studio link shows the logged-out editor gate', async ({ page, landingPage }) => {
-  const links = landingPage.editorLink('Open Studio Free — No Card Needed');
-  await links.last().click();
-
-  await expect(page).toHaveURL(/\/editor$/);
-  await expect(landingPage.editorGateHeading()).toBeVisible();
-  await expect(page.getByText('5 image edits/day', { exact: false })).toBeVisible();
+  await expect(page).toHaveURL(new URL('/editor', ROOT_URL).toString());
+  await expect(landingPage.editorGateMessage()).toBeVisible();
+  await expect(page.getByText(/5 image edits\/day/)).toBeVisible();
+  await expect(page.getByText(/1 AI post per platform\/day/)).toBeVisible();
   await expect(landingPage.backToHomeLink()).toBeVisible();
   await landingPage.backToHomeLink().click();
-  await expect(page).toHaveURL('https://makeapost.site/');
+  await expect(page).toHaveURL(ROOT_URL);
 });
 
-test('LP-TC-33: internal footer links open their matching MakeAPost destinations', async ({ page, landingPage }) => {
+test('LP-TC-29 — check footer links and the logged-out Settings page', { tag: '@p1' }, async ({ page, landingPage }) => {
   test.setTimeout(120_000);
 
-  const links = [
-    ['MakeAPost Logo MakeAPost', '/'],
-    ['Studio Editor', '/editor'],
-    ['Pricing Plans', '/#pricing'],
-    ['Creator Blog (100)', '/blog'],
-    ['Account & Settings', '/settings'],
-    ['Home', '/'],
-    ['vs Shots.so', '/alternatives/shots-so'],
-    ['vs Carbon', '/alternatives/carbon'],
-    ['vs Ray.so', '/alternatives/ray-so'],
-    ['vs Canva', '/alternatives/canva'],
-    ['vs Typefully & Buffer', '/alternatives/buffer-typefully'],
-    ['About MakeAPost', '/about'],
-    ['Founder', '/founder'],
-    ['Contact & Support', '/contact'],
-    ['Privacy Policy', '/privacy'],
-    ['Terms of Service', '/terms'],
-    ['No-Refund & Billing', '/refund'],
-    ['Data Deletion', '/contact'],
-  ];
+  for (const [name, path] of FOOTER_LINKS) {
+    await test.step(`Open footer link: ${name}`, async () => {
+      const link = landingPage.footerLink(name);
+      const expectedUrl = new URL(path, ROOT_URL).toString();
+      await expect(link).toHaveCount(1);
+      await expect(link).toHaveAttribute('href', path);
+      await link.click();
+      await expect(page).toHaveURL(expectedUrl);
 
-  for (const [name, href] of links) {
-    const link = landingPage.footerLink(name);
-    const actualHref = await link.getAttribute('href');
-    const destination = new URL(actualHref, page.url());
-    const expectedDestination = new URL(href, page.url());
-    expect(destination.pathname + destination.hash).toBe(expectedDestination.pathname + expectedDestination.hash);
-    await link.click();
+      if (path === '/editor' || path === '/settings') {
+        await expect(landingPage.editorGateMessage()).toBeVisible();
+        await expect(page.getByText(/5 image edits\/day/)).toBeVisible();
+        await expect(page.getByText(/1 AI post per platform\/day/)).toBeVisible();
+        await expect(landingPage.backToHomeLink()).toBeVisible();
+      }
 
-    if (expectedDestination.pathname === '/' && !expectedDestination.hash) {
-      await expect(page).toHaveURL('https://makeapost.site/');
-      continue;
-    }
-
-    await expect(page).toHaveURL(expectedDestination.toString());
-
-    if (href === '/editor') {
-      await expect(landingPage.editorGateHeading()).toBeVisible();
-    } else if (href === '/settings') {
-      await expect(page.getByRole('heading', { name: 'Sign In to Open Account & Settings' })).toBeVisible();
-      await expect(landingPage.backToHomeLink()).toBeVisible();
-    }
-
-    await page.goBack();
-    await expect(page).toHaveURL('https://makeapost.site/');
+      if (expectedUrl !== ROOT_URL) {
+        await page.goBack();
+        await expect(page).toHaveURL(ROOT_URL);
+      }
+    });
   }
+
+  const deletionLink = landingPage.footerLink('Data Deletion');
+  await expect(deletionLink).toHaveCount(1);
+  await expect(deletionLink).toHaveAttribute('href', '/contact');
 });
 
-test('LP-TC-34: featured section title and description are visible', async ({ page, landingPage }) => {
-  for (const [width, height] of [[1440, 900], [390, 844]]) {
-    await page.setViewportSize({ width, height });
+test('LP-TC-30 — check the featured heading and description', { tag: '@p1' }, async ({ page, landingPage }) => {
+  for (const viewport of [[1440, 900], [390, 844]]) {
+    await page.setViewportSize({ width: viewport[0], height: viewport[1] });
     await landingPage.goto();
-    await expect(page.getByText('FEATURED & RECOGNIZED ON', { exact: true })).toBeVisible();
-    await expect(page.getByText(
+    const title = page.getByText('FEATURED & RECOGNIZED ON', { exact: true });
+    const description = page.getByText(
       'Independently verified and listed across premier developer platforms and product launch directories.',
       { exact: true },
-    )).toBeVisible();
+    );
+    await title.scrollIntoViewIfNeeded();
+    await expect(title).toBeVisible();
+    await expect(description).toBeVisible();
   }
 });
 
-test('LP-TC-35: AI provider links point to their named providers', async ({ landingPage }) => {
-  const providers = [
-    ['ChatGPT', 'chatgpt.com'],
-    ['Claude', 'claude.ai'],
-    ['Perplexity', 'perplexity.ai'],
-    ['Gemini', 'gemini.google.com'],
-    ['Copilot', 'copilot.microsoft.com'],
-    ['Grok', 'x.com'],
-    ['DeepSeek', 'chat.deepseek.com'],
-  ];
-
-  for (const [name, host] of providers) {
+test('LP-TC-31 — check AI provider link destinations without opening them', { tag: '@p2' }, async ({ landingPage }) => {
+  for (const [name, hostname] of AI_PROVIDERS) {
     const link = landingPage.footerLink(name);
+    await expect(link).toHaveCount(1);
     await expect(link).toBeVisible();
-    const href = await link.getAttribute('href');
-    expect(new URL(href).hostname).toContain(host);
+    const destination = new URL(await link.getAttribute('href'));
+    expect(destination.hostname).toBe(hostname);
+    await expect(link).toHaveAttribute('target', '_blank');
   }
 });
 
-test('LP-TC-36: AI agent and crawler links return their public resources', async ({ page, landingPage }) => {
-  const paths = [
-    '/llms.txt',
-    '/llms-full.txt',
-    '/ai.txt',
-    '/ai-snapshot.json',
-    '/openapi.json',
-    '/sitemap.xml',
-    '/robots.txt',
-  ];
+test('LP-TC-32 — open the public agent and crawler resources', { tag: '@p2' }, async ({ page, landingPage }) => {
+  for (const path of PUBLIC_RESOURCES) {
+    await test.step(`GET ${path}`, async () => {
+      const link = landingPage.footerLink(path);
+      await expect(link).toHaveCount(1);
+      const destination = new URL(await link.getAttribute('href'), page.url());
+      expect(destination.pathname).toBe(path);
 
-  for (const path of paths) {
-    const link = landingPage.footerLink(path);
-    const destination = new URL(await link.getAttribute('href'), page.url());
-    expect(destination.pathname).toBe(path);
-    const response = await page.request.get(destination.toString(), { maxRetries: 2 });
-    expect(response.ok(), `${path} should return a successful response`).toBe(true);
-    const body = await response.text();
-    expect(body.trim()).not.toBe('');
-    expect(body).not.toMatch(/<html[\s>]/i);
+      const response = await page.request.get(destination.toString());
+      expect(response.ok(), `${path} should return a successful response`).toBe(true);
+      expect(response.headers()['content-type']).toBeTruthy();
+      expect((await response.text()).trim()).not.toBe('');
+    });
   }
 });
 
-test('LP-TC-39: keyboard can move through the main page controls', async ({ page, landingPage }) => {
-  await landingPage.goto();
-  await page.keyboard.press('Tab');
-  await expect(landingPage.header.getByRole('link', { name: /MakeAPost Logo MakeAPost/ })).toBeFocused();
+test('LP-TC-33 — navigate the page using only a keyboard', { tag: '@p1' }, async ({ page }) => {
+  test.setTimeout(60_000);
+  const focusedNames = [];
+  let reachedFooter = false;
 
-  for (let index = 0; index < 35; index += 1) {
+  for (let index = 0; index < 100; index += 1) {
     await page.keyboard.press('Tab');
-    const activeTag = await page.evaluate(() => document.activeElement?.tagName);
-    expect(activeTag).not.toBe('BODY');
+    if (index === 0) {
+      await expect(page.locator(':focus-visible')).toHaveCount(1);
+    }
+    const focus = await page.evaluate(() => {
+      const active = document.activeElement;
+      return {
+        name: (active.getAttribute('aria-label') || active.innerText || active.getAttribute('type') || '').trim(),
+        isBody: active === document.body,
+        inFooter: active.closest('footer') !== null,
+      };
+    });
+    expect(focus.isBody).toBe(false);
+    focusedNames.push(focus.name);
+    if (focus.inFooter) {
+      reachedFooter = true;
+      break;
+    }
   }
 
-  await expect(landingPage.footer).toBeVisible();
+  expect(reachedFooter).toBe(true);
+  expect(focusedNames).toContain('Reset');
+  expect(focusedNames).toContain(FAQ_QUESTIONS[0]);
 });
 
-test('LP-TC-40: page structure and important controls expose accessible names', async ({ page, landingPage }) => {
+test('LP-TC-34 — check page landmarks and control names', { tag: '@p1' }, async ({ page, landingPage }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-  await expect.soft(page.getByRole('banner')).toBeVisible();
+  await expect(page.getByRole('banner')).toBeVisible();
   await expect.soft(page.getByRole('main')).toHaveCount(1);
-  await expect.soft(landingPage.footer).toBeVisible();
+  await expect(page.getByRole('contentinfo')).toBeVisible();
+  await expect(landingPage.studioButton('1. Editor')).toHaveAccessibleName('1. Editor');
+  await expect(landingPage.studioButton('2. AI Mode')).toHaveAccessibleName('2. AI Mode');
 
-  for (let index = 0; index < 3; index += 1) {
-    await expect.soft(landingPage.slider(index)).toHaveAccessibleName(/.+/);
+  const sliderNames = ['Canvas Padding', 'Corner Radius', 'Drop Shadow'];
+  for (const [index, name] of sliderNames.entries()) {
+    await expect.soft(landingPage.slider(index)).toHaveAccessibleName(name);
+  }
+  for (const name of FAQ_QUESTIONS) {
+    await expect(landingPage.faqQuestion(name)).toHaveAccessibleName(name);
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect.soft(landingPage.mobileMenuButton()).toHaveAccessibleName('Toggle navigation menu');
+  await expect(landingPage.mobileMenuButton()).toHaveAccessibleName('Toggle navigation menu');
 });
 
-test('LP-TC-43: anchor navigation survives refresh and browser history', async ({ page, landingPage }) => {
+test('LP-TC-35 — refresh and use browser Back and Forward', { tag: '@p2' }, async ({ page, landingPage }) => {
   await landingPage.sectionLink('The Problem').click();
   await expect(page).toHaveURL(/#problem$/);
+  await landingPage.sectionLink('Pricing').click();
+  await expect(page).toHaveURL(/#pricing$/);
   await page.reload();
-  await expect(page).toHaveURL(/#problem$/);
+  await expect(page).toHaveURL(/#pricing$/);
 
   await page.goBack();
-  await expect(page).toHaveURL('https://makeapost.site/');
+  await expect(page).toHaveURL(/#problem$/);
+  await page.goBack();
+  await expect(page).toHaveURL(ROOT_URL);
   await page.goForward();
   await expect(page).toHaveURL(/#problem$/);
+  await page.goForward();
+  await expect(page).toHaveURL(/#pricing$/);
 });
 
-test('LP-TC-44: landing page stays usable when its demo video is unavailable', async ({ page, landingPage }) => {
-  await page.route('**/Demo.mp4', (route) => route.abort());
+test('LP-TC-36 — check that missing video does not break the page', { tag: '@p2' }, async ({ page, landingPage }) => {
+  let blockedVideo = false;
+  await page.route('**/*.mp4', async (route) => {
+    blockedVideo = true;
+    await route.abort();
+  });
   await page.reload();
 
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  expect(blockedVideo).toBe(true);
   await expect(landingPage.video()).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Landing sections' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(landingPage.navigation).toBeVisible();
 });
 
-test('LP-TC-45: page use does not produce browser errors', async ({ page, landingPage }) => {
-  const errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') {
-      errors.push(message.text());
-    }
-  });
-
-  await landingPage.goto();
-  await landingPage.faqQuestion(
-    'Can I test the Studio and AI Post Mode without spending my daily credits?',
-  ).click();
+test('LP-TC-37 — check for page-breaking browser errors', { tag: '@p2' }, async ({ page, landingPage, browserEvents }, testInfo) => {
+  const faq = landingPage.faqQuestion(FAQ_QUESTIONS[2]);
+  await faq.click();
+  await expect(faq).toHaveAttribute('aria-expanded', 'true');
   await landingPage.studioButton('Reset').click();
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  expect(errors).toEqual([]);
+  await expect(landingPage.studioButton('Undo')).toBeDisabled();
+  await landingPage.sectionLink('Pricing').click();
+  await expect(page).toHaveURL(/#pricing$/);
+  await expect(page.getByRole('heading', { name: 'Start Free. Upgrade When You Scale.', exact: true }))
+    .toBeVisible();
+  expect(browserEvents.pageErrors).toEqual([]);
+
+  await testInfo.attach('browser-diagnostics', {
+    body: Buffer.from(JSON.stringify({
+      consoleErrorCount: browserEvents.consoleErrors.length,
+      pageErrors: browserEvents.pageErrors,
+      failedRequestPaths: browserEvents.failedRequests,
+    }, null, 2)),
+    contentType: 'application/json',
+  });
 });
